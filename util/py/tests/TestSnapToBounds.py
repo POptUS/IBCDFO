@@ -1,0 +1,72 @@
+import unittest
+import warnings
+
+import numpy as np
+from ibcdfo.util.snap_to_bounds import snap_to_bounds
+
+LOW = np.array([-1.0, -1.0, -1.0])
+UPP = np.array([1.0, 1.0, 1.0])
+SNAP_TOL = 1.0e-6
+
+
+class TestSnapToBounds(unittest.TestCase):
+    def snap_quietly(self, x, Low=LOW, Upp=UPP):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            return snap_to_bounds(x, Low, Upp, SNAP_TOL)
+
+    def test_feasible_point_is_unchanged(self):
+        x = np.array([-1.0, 0.25, 1.0])
+        y, ok, _ = self.snap_quietly(x)
+        self.assertTrue(ok)
+        self.assertTrue(np.array_equal(y, x))
+
+    def test_noise_is_snapped_silently(self):
+        x = np.array([-1.0 - 1.0e-15, 0.0, 1.0 + 1.0e-15])
+        y, ok, _ = self.snap_quietly(x)
+        self.assertTrue(ok)
+        self.assertTrue(np.array_equal(y, np.array([-1.0, 0.0, 1.0])))
+
+    def test_noise_scales_with_x(self):
+        Upp = np.full(3, 1.0e10)
+        x = np.array([0.0, 0.0, np.nextafter(1.0e10, np.inf)])
+        y, ok, _ = self.snap_quietly(x, -Upp, Upp)
+        self.assertTrue(ok)
+        self.assertTrue(np.array_equal(y, np.array([0.0, 0.0, 1.0e10])))
+
+    def test_violation_within_snap_tol_warns_and_snaps(self):
+        x = np.array([0.0, -1.0 - 1.0e-10, 1.0 + 1.0e-10])
+        with self.assertWarns(UserWarning):
+            y, ok, viol = snap_to_bounds(x, LOW, UPP, SNAP_TOL)
+        self.assertTrue(ok)
+        self.assertAlmostEqual(viol, 1.0e-10, delta=1.0e-15)
+        self.assertTrue(np.array_equal(y, np.array([0.0, -1.0, 1.0])))
+
+    def test_violation_beyond_snap_tol_is_not_ok(self):
+        for x in [np.array([0.0, 0.0, 1.1]), np.array([-1.1, 0.0, 0.0])]:
+            y, ok, viol = snap_to_bounds(x, LOW, UPP, SNAP_TOL)
+            self.assertFalse(ok)
+            self.assertTrue(np.array_equal(y, x))
+            self.assertAlmostEqual(viol, 0.1, delta=1.0e-15)
+
+    def test_nan_and_inf_are_not_ok(self):
+        Low = np.full(3, -np.inf)
+        Upp = np.full(3, np.inf)
+        for x in [np.array([0.0, np.nan, 0.0]), np.array([0.0, np.inf, 0.0]), np.array([-np.inf, 0.0, 0.0])]:
+            _, ok, viol = snap_to_bounds(x, Low, Upp, SNAP_TOL)
+            self.assertFalse(ok)
+            self.assertTrue(np.isnan(viol))
+
+    def test_infinite_bounds_are_never_violated(self):
+        x = np.array([-1.0e300, 0.0, 1.0e300])
+        y, ok, _ = self.snap_quietly(x, np.full(3, -np.inf), np.full(3, np.inf))
+        self.assertTrue(ok)
+        self.assertTrue(np.array_equal(y, x))
+
+    def test_bad_inputs_assert(self):
+        with self.assertRaises(AssertionError):
+            snap_to_bounds(np.zeros(2), LOW, UPP, SNAP_TOL)
+        with self.assertRaises(AssertionError):
+            snap_to_bounds(np.zeros(3), LOW, UPP, -1.0)
+        with self.assertRaises(AssertionError):
+            snap_to_bounds([0.0, 0.0, 0.0], LOW, UPP, SNAP_TOL)
