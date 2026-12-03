@@ -38,7 +38,7 @@ class TestEvaluatePointsToForceValidModel(unittest.TestCase):
             nf += 1
             X[nf] = x_in
             F[nf] = x_in
-            return nf, X, F, h, Hash, None
+            return nf, X, F, h, Hash, None, True
 
         with mock.patch.object(evalmod, "call_user_scripts", side_effect=spy):
             evalmod.evaluate_points_to_force_valid_model(n, 0, 0, delta, X, F, h, Mdir, 0, None, None, Hash, fq_pars, tol, nf_max, L, U)

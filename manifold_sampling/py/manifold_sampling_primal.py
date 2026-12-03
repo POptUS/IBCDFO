@@ -76,6 +76,9 @@ def manifold_sampling_primal(hfun, Ffun, x0, Low, Upp, nf_max, Options=None, Pri
           is increased (default is 2)
         * **hfun_test_mode** - Check the **hfun** implementation on every call
           (default is 1)
+        * **snap_tol** - Largest bound violation of a point that is snapped
+          onto the bounds; a larger one ends the run with flag -7 (default is
+          :math:`10^{-6}`)
         * **subprob_switch** - Solver for the manifold sampling subproblem.
           Only ``"linprog"`` (default), which uses ``scipy.optimize.linprog``,
           is supported.
@@ -190,7 +193,9 @@ def manifold_sampling_primal(hfun, Ffun, x0, Low, Upp, nf_max, Options=None, Pri
         # Line 3: manifold sampling while loop
         while nf + 1 < nf_max:
             # Line 4: build models
-            Gres, Hres, X, F, hF, nf, Hash = build_p_models(nf, nf_max, xk_in, delta, F, X, hF, Hres, fq_pars, tol, hfun, Ffun, Hash, Low, Upp)
+            Gres, Hres, X, F, hF, nf, Hash, ok = build_p_models(nf, nf_max, xk_in, delta, F, X, hF, Hres, fq_pars, tol, hfun, Ffun, Hash, Low, Upp)
+            if not ok:
+                return prepare_ms_outputs_before_return(X, F, hF, nf, xk_in, -7, printf, chi_k)
             if len(Gres) == 0:
                 return prepare_ms_outputs_before_return(X, F, hF, nf, xk_in, -1, printf, chi_k)
             if nf + 1 >= nf_max:
@@ -226,7 +231,9 @@ def manifold_sampling_primal(hfun, Ffun, x0, Low, Upp, nf_max, Options=None, Pri
                 return prepare_ms_outputs_before_return(X, F, hF, nf, xk_in, 0, printf, chi_k)
 
             # Line 12: Evaluate F
-            nf, X, F, hF, Hash, hashes_at_nf = call_user_scripts(nf, X, F, hF, Hash, Ffun, hfun, X[xk_in] + np.transpose(s_k), tol, Low, Upp, 1)
+            nf, X, F, hF, Hash, hashes_at_nf, ok = call_user_scripts(nf, X, F, hF, Hash, Ffun, hfun, X[xk_in] + np.transpose(s_k), tol, Low, Upp, 1)
+            if not ok:
+                return prepare_ms_outputs_before_return(X, F, hF, nf, xk_in, -7, printf, chi_k)
             # Line 13: Compute rho_k
             ared = hF[xk_in] - hF[nf]
             pred = -tau_k
