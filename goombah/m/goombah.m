@@ -52,6 +52,7 @@ function [X, F, hF, xk_in, flag] = goombah(hfun, Ffun, x0, Low, Upp, nf_max, Opt
     %       * **beta_exp**       [dbl] Exponent in the denominator of the |goombah| step ratio (1.0)
     %       * **hfun_test_mode** [bool] Check the hfun implementation on every call (1)
     %       * **h_activity_tol** [dbl] Tolerance for declaring an hfun manifold active (min(1e-8, delta_0))
+    %       * **snap_tol**       [dbl] Largest bound violation of a point that is snapped onto the bounds; a larger one ends the run with flag -7 (1e-6)
     %       * **subprob_switch** [str] Solver for the manifold sampling
     %         subproblems that |goombah| solves as a recourse (``'linprog'``):
     %

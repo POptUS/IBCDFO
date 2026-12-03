@@ -37,6 +37,7 @@ function [X, F, hF, xk_in, flag] = manifold_sampling_primal(hfun, Ffun, x0, Low,
 %     * **gamma_inc**      [dbl] >= 1; factor for increasing delta (2)
 %     * **hfun_test_mode** [bool] Check the hfun implementation on every call (1)
 %     * **h_activity_tol** [dbl] Tolerance for declaring an hfun manifold active (min(1e-8, delta_0))
+%     * **snap_tol**       [dbl] Largest bound violation of a point that is snapped onto the bounds; a larger one ends the run with flag -7 (1e-6)
 %     * **subprob_switch** [str] Solver for the manifold sampling subproblem (``'linprog'``):
 %
 %       * ``'linprog'`` - Solve the linear program with ``linprog``
