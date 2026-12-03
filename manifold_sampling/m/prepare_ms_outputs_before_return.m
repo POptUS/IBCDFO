@@ -13,6 +13,7 @@
 %     * -6 - the trust-region radius reached delta_min without satisfying g_tol.
 %       This is how many successful manifold sampling runs end, so the final
 %       stationary measure chi_k is displayed to help judge the result.
+%     * -7 - a point requested by the method could not be placed within [Low, Upp]
 %
 % :param printf:   [int] No message is displayed if 0
 % :param chi_k:    [dbl] (optional) Final stationary measure, displayed with
@@ -39,6 +40,8 @@ function [X, F, hF, exit_flag] = prepare_ms_outputs_before_return(X, F, hF, nf, 
             else
                 disp('Terminating because delta_min reached without satisfying g_tol.');
             end
+        elseif exit_flag == -7
+            disp('A point requested by the method could not be placed within [Low, Upp]. Exiting.');
         end
     end
 end

@@ -83,7 +83,8 @@ function [X, F, hF, xk_in, flag] = goombah(hfun, Ffun, x0, Low, Upp, nf_max, Opt
     %         for ``manifold_sampling_primal``: 0 for normal termination, 1 if
     %         the budget was exhausted, -1 if model building failed or **Ffun** failed, and -6 if
     %         the trust-region radius reached its minimum without satisfying the
-    %         stationarity tolerance. A flag of -6 is a common way for a successful
+    %         stationarity tolerance, and -7 if a point requested by the method
+    %         could not be placed within [Low, Upp]. A flag of -6 is a common way for a successful
     %         run to end; check the final ``chi_k`` that is displayed, and ``hF``
 
     [here_path, ~, ~] = fileparts(mfilename('fullpath'));

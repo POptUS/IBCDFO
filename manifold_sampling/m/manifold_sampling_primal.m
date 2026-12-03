@@ -70,7 +70,8 @@ function [X, F, hF, xk_in, flag] = manifold_sampling_primal(hfun, Ffun, x0, Low,
 %      * **flag** - Termination criteria flag (See general documentation):
 %        0 for normal termination, 1 if the budget was exhausted, -1 if model
 %        building failed, -6 if ``delta_min`` was reached without satisfying
-%        ``g_tol``. A flag of -6 is a common way for a successful run to end;
+%        ``g_tol``, -7 if a point requested by the method could not be placed
+%        within [Low, Upp]. A flag of -6 is a common way for a successful run to end;
 %        check the final ``chi_k`` that is displayed, and ``hF``.
 
 % Some other values
