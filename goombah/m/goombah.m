@@ -91,6 +91,7 @@ function [X, F, hF, xk_in, flag] = goombah(hfun, Ffun, x0, Low, Upp, nf_max, Opt
     [here_path, ~, ~] = fileparts(mfilename('fullpath'));
     repo_root = fullfile(here_path, '..', '..');
     addpath(fullfile(repo_root, 'pounders', 'm'));
+    addpath(fullfile(repo_root, 'util', 'm'));
     addpath(fullfile(repo_root, 'manifold_sampling', 'm'));
     addpath(fullfile(repo_root, 'goombah', 'm', 'subproblems'));
 
@@ -164,8 +165,11 @@ function [X, F, hF, xk_in, flag] = goombah(hfun, Ffun, x0, Low, Upp, nf_max, Opt
         [~, xk_in] = min(hF(1:nf));
         % ================================
         % Build p component models
-        [Gres, Hres, X, F, hF, nf, Hash] = build_p_models(nf, nf_max, xk_in, delta, F, X, hF, Hres, fq_pars, tol, hfun, Ffun, Hash, Low, Upp);
-
+        [Gres, Hres, X, F, hF, nf, Hash, ok] = build_p_models(nf, nf_max, xk_in, delta, F, X, hF, Hres, fq_pars, tol, hfun, Ffun, Hash, Low, Upp);
+        if ~ok
+            [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -7, printf);
+            return
+        end
         if isempty(Gres)
             [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -1, printf);
             return
@@ -187,7 +191,11 @@ function [X, F, hF, xk_in, flag] = goombah(hfun, Ffun, x0, Low, Upp, nf_max, Opt
             rho_k = -inf;
         else
             % Evaluate F
-            [nf, X, F, hF, Hash] = call_user_scripts(nf, X, F, hF, Hash, Ffun, hfun, X(xk_in, :) + s_k, tol, Low, Upp, 1);
+            [nf, X, F, hF, Hash, ~, ok] = call_user_scripts(nf, X, F, hF, Hash, Ffun, hfun, X(xk_in, :) + s_k, tol, Low, Upp, 1);
+            if ~ok
+                [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -7, printf);
+                return
+            end
             rho_k = (hF(xk_in) - hF(nf)) / min(1.0, delta^(1.0 + beta_exp));
         end
 
@@ -205,7 +213,11 @@ function [X, F, hF, xk_in, flag] = goombah(hfun, Ffun, x0, Low, Upp, nf_max, Opt
             while nf < nf_max
 
                 % Line 4: build models
-                [Gres, Hres, X, F, hF, nf, Hash] = build_p_models(nf, nf_max, xk_in, delta, F, X, hF, Hres, fq_pars, tol, hfun, Ffun, Hash, Low, Upp);
+                [Gres, Hres, X, F, hF, nf, Hash, ok] = build_p_models(nf, nf_max, xk_in, delta, F, X, hF, Hres, fq_pars, tol, hfun, Ffun, Hash, Low, Upp);
+                if ~ok
+                    [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -7, printf);
+                    return
+                end
                 if isempty(Gres)
                     [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -1, printf);
                     return
@@ -250,8 +262,12 @@ function [X, F, hF, xk_in, flag] = goombah(hfun, Ffun, x0, Low, Upp, nf_max, Opt
                 end
 
                 % Line 12: Evaluate F
-                [nf, X, F, hF, Hash, hashes_at_nf] = ...
+                [nf, X, F, hF, Hash, hashes_at_nf, ok] = ...
                     call_user_scripts(nf, X, F, hF, Hash, Ffun, hfun, X(xk_in, :) + s_k_msp', tol, Low, Upp, 1);
+                if ~ok
+                    [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -7, printf);
+                    return
+                end
 
                 % Line 13: Compute rho_k
                 ared = hF(xk_in) - hF(nf);
