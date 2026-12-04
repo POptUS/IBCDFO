@@ -3,6 +3,7 @@
 
 [here_path, ~, ~] = fileparts(mfilename('fullpath'));
 oldpath = addpath(fullfile(here_path, '..'));
+addpath(fullfile(here_path, '..', '..', '..', 'util', 'm'));
 
 nf_max = 100;
 g_tol = 1e-13;
