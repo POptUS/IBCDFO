@@ -9,6 +9,7 @@ env:
   POUNDERS_M_PATH:  ${{ github.workspace }}/IBCDFO/pounders/m
   MSAMP_M_PATH:     ${{ github.workspace }}/IBCDFO/manifold_sampling/m
   GOOMBAH_M_PATH:   ${{ github.workspace }}/IBCDFO/goombah/m
+  UTIL_M_PATH:      ${{ github.workspace }}/IBCDFO/util/m
 on:
   push:
     branches: [main]
@@ -110,3 +111,11 @@ jobs:
             cd ${{ env.GOOMBAH_M_PATH }},
             results = runtests("IncludeSubfolders", true),
             assertSuccess(results),
+
+    - name: Test util
+      uses: matlab-actions/run-command@v3
+      with:
+        command: >
+            cd ${{ env.UTIL_M_PATH }},
+            results = runtests("IncludeSubfolders", true),
+            assertSuccess(results);
