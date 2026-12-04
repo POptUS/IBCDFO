@@ -77,4 +77,5 @@ Cite |ibcdfo|
    python_dev_env
    matlab_dev_env
    documentation
+   util
    new_subpackage
