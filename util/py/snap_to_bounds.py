@@ -12,7 +12,10 @@ def snap_to_bounds(x, Low, Upp, snap_tol):
     * viol <= snap_tol: warn, then snap
     * otherwise: do not snap; ok is False
 
-    where noise_tol = 1e3 * eps * max(1, max(abs(x))). A point containing a
+    where noise_tol = min(snap_tol, 1e3 * eps * max(1, max(abs(x)))). Taking
+    the min makes snap_tol a hard ceiling: no violation larger than snap_tol
+    is snapped, whatever the size of x, and snap_tol = 0 refuses every
+    violation rather than allowing rounding-sized ones. A point containing a
     NaN or +/-Inf is never snapped; ok is False and viol is NaN.
 
     :param x: Point to snap (length :math:`\\np` array)
@@ -33,7 +36,7 @@ def snap_to_bounds(x, Low, Upp, snap_tol):
         return x, False, np.nan
 
     viol = max(np.max(Low - x), np.max(x - Upp))
-    noise_tol = 1e3 * np.finfo(float).eps * max(1.0, np.max(np.abs(x)))
+    noise_tol = min(snap_tol, 1e3 * np.finfo(float).eps * max(1.0, np.max(np.abs(x))))
     if viol > noise_tol:
         if viol > snap_tol:
             return x, False, viol

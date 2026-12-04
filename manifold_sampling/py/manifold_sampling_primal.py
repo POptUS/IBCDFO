@@ -77,8 +77,9 @@ def manifold_sampling_primal(hfun, Ffun, x0, Low, Upp, nf_max, Options=None, Pri
         * **hfun_test_mode** - Check the **hfun** implementation on every call
           (default is 1)
         * **snap_tol** - Largest bound violation of a point that is snapped
-          onto the bounds; a larger one ends the run with flag -7 (default is
-          :math:`10^{-6}`)
+          onto the bounds; a larger one ends the run with flag -7. This is a
+          hard ceiling, so ``snap_tol = 0`` refuses any violation at all,
+          including one caused by rounding (default is :math:`10^{-6}`)
         * **subprob_switch** - Solver for the manifold sampling subproblem.
           Only ``"linprog"`` (default), which uses ``scipy.optimize.linprog``,
           is supported.

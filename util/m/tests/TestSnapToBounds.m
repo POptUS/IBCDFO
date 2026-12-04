@@ -53,11 +53,34 @@ classdef TestSnapToBounds < matlab.unittest.TestCase
         end
 
         function testNoiseScalesWithX(testCase)
+            % At |x| = 1e10 the noise floor is 1e3 * eps * 1e10 = 2.2e-3, so a
+            % violation of 2e-3 is rounding-sized and snaps silently, provided
+            % snap_tol leaves room for it.
             Upp = 1e10 * ones(1, 3);
-            x = [0.0, 0.0, 1e10 + eps(1e10)];
-            [y, ok] = testCase.verifyWarningFree(@() snap_to_bounds(x, -Upp, Upp, testCase.SNAP_TOL));
+            x = [0.0, 0.0, 1e10 + 2e-3];
+            [y, ok] = testCase.verifyWarningFree(@() snap_to_bounds(x, -Upp, Upp, 1e-2));
             testCase.verifyTrue(ok);
             testCase.verifyEqual(y, [0.0, 0.0, 1e10]);
+        end
+
+        function testSnapTolCapsTheNoiseFloor(testCase)
+            % The same point and bounds, but with a snap_tol below the noise
+            % floor. snap_tol wins: the point is refused, not snapped silently.
+            Upp = 1e10 * ones(1, 3);
+            x = [0.0, 0.0, 1e10 + 2e-3];
+            [y, ok, viol] = testCase.verifyWarningFree(@() snap_to_bounds(x, -Upp, Upp, testCase.SNAP_TOL));
+            testCase.verifyFalse(ok);
+            testCase.verifyEqual(y, x);
+            % The violation is above snap_tol but below the unclamped noise floor
+            testCase.verifyGreaterThan(viol, testCase.SNAP_TOL);
+            testCase.verifyLessThan(viol, 1e3 * eps * 1e10);
+        end
+
+        function testZeroSnapTolRefusesEvenOneUlp(testCase)
+            x = [0.0, 0.0, 1.0 + eps(1.0)];
+            [y, ok] = testCase.verifyWarningFree(@() snap_to_bounds(x, testCase.LOW, testCase.UPP, 0.0));
+            testCase.verifyFalse(ok);
+            testCase.verifyEqual(y, x);
         end
 
         function testViolationWithinSnapTolWarnsAndSnaps(testCase)
