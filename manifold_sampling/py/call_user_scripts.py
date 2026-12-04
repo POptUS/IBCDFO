@@ -1,5 +1,5 @@
 import numpy as np
-from ibcdfo.util.snap_to_bounds import snap_to_bounds
+from ibcdfo.util import snap_to_bounds
 
 
 def call_user_scripts(nf, X, F, hF, Hash, Ffun, hfun, x_in, tol, Low, Upp, allow_recalc=0):

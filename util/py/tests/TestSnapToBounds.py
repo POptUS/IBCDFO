@@ -2,7 +2,7 @@ import unittest
 import warnings
 
 import numpy as np
-from ibcdfo.util.snap_to_bounds import snap_to_bounds
+from ibcdfo.util import snap_to_bounds
 
 LOW = np.array([-1.0, -1.0, -1.0])
 UPP = np.array([1.0, 1.0, 1.0])
