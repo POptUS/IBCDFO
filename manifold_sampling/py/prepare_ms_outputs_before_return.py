@@ -5,11 +5,11 @@ def prepare_ms_outputs_before_return(X, F, hF, nf, xk_in, exit_flag, printf=1, c
 
     The exit_flag follows the pounders convention: 0 is normal termination, 1
     means the budget was exhausted, -1 is a model-building failure, -2 is a
-    subproblem failure, -6 means mindelta was reached without satisfying
-    gtol, and -7 means a point requested by the method could not be placed
-    within [Low, Upp]. A flag of -6 is a common way for a successful run to end, so the
-    final stationary measure chi_k, if provided, is displayed to help judge
-    the result.
+    subproblem failure, -6 means mindelta was reached without satisfying gtol,
+    and -7 means a point requested by the method could not be placed within
+    [Low, Upp]. A flag of -6 is a common way for a successful run to end, so
+    the final stationary measure chi_k, if provided, is displayed to help
+    judge the result.
 
     No message is displayed if printf is 0.
     """

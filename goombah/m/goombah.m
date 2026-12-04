@@ -173,6 +173,7 @@ function [X, F, hF, xk_in, flag] = goombah(hfun, Ffun, x0, Low, Upp, nf_max, Opt
             [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -7, printf);
             return
         end
+
         if isempty(Gres)
             [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -1, printf);
             return
