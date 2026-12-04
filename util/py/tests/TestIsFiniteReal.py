@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from ibcdfo._variable_checks import is_finite_real
+from ibcdfo.util._variable_checks import is_finite_real
 
 
 class TestIsFiniteReal(unittest.TestCase):

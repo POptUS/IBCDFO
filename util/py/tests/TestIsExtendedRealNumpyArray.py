@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from ibcdfo._variable_checks import is_extended_real_numpy_array
+from ibcdfo.util._variable_checks import is_extended_real_numpy_array
 
 
 class TestIsExtendedRealNumpyArray(unittest.TestCase):
