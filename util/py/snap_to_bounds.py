@@ -31,6 +31,7 @@ def snap_to_bounds(x, Low, Upp, snap_tol):
     """
     assert isinstance(x, np.ndarray) and isinstance(Low, np.ndarray) and isinstance(Upp, np.ndarray)
     assert x.shape == Low.shape == Upp.shape, "x, Low, and Upp must be the same shape"
+    assert x.ndim == 1, "x, Low, and Upp must be 1-D arrays"
     assert snap_tol >= 0, "snap_tol must be nonnegative"
 
     if not np.all(np.isfinite(x)):

@@ -125,6 +125,9 @@ classdef TestSnapToBounds < matlab.unittest.TestCase
         function testBadInputsAssert(testCase)
             testCase.verifyError(@() snap_to_bounds([0.0, 0.0], testCase.LOW, testCase.UPP, testCase.SNAP_TOL), ?MException);
             testCase.verifyError(@() snap_to_bounds([0.0, 0.0, 0.0], testCase.LOW, testCase.UPP, -1.0), ?MException);
+            % Columns are rejected rather than silently mishandled: max reduces
+            % column-wise, so viol would come back as a 1-by-2 row
+            testCase.verifyError(@() snap_to_bounds(zeros(3, 1), testCase.LOW', testCase.UPP', testCase.SNAP_TOL), ?MException);
         end
 
     end

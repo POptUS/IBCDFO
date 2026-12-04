@@ -99,3 +99,6 @@ class TestSnapToBounds(unittest.TestCase):
             snap_to_bounds(np.zeros(3), LOW, UPP, -1.0)
         with self.assertRaises(AssertionError):
             snap_to_bounds([0.0, 0.0, 0.0], LOW, UPP, SNAP_TOL)
+        # Only 1-D, matching the 1-by-n contract the MATLAB version asserts
+        with self.assertRaises(AssertionError):
+            snap_to_bounds(np.zeros((3, 1)), LOW.reshape(3, 1), UPP.reshape(3, 1), SNAP_TOL)

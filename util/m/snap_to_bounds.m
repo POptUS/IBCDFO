@@ -24,6 +24,7 @@ function [x, ok] = snap_to_bounds(x, Low, Upp, snap_tol)
     %          * **ok** [bool] False if x was not snapped
 
     assert(isequal(size(x), size(Low), size(Upp)), 'x, Low, and Upp must be the same size');
+    assert(isrow(x), 'x, Low, and Upp must be 1-by-n row vectors');
     assert(snap_tol >= 0, 'snap_tol must be nonnegative');
 
     ok = all(isfinite(x));
