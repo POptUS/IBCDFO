@@ -90,7 +90,7 @@ assert(flag ~= -7, "no point was refused, so the flag should not be -7");
 assert(size(X, 1) >= n + 1, "the run should have completed model building");
 
 warning(oldwarn);
-clear global SNAP_CALLS SNAP_REFUSE_AT
+clear global SNAP_CALLS SNAP_REFUSE_AT;
 disp('test_goombah_snap_to_bounds_flag: all cases passed');
 end
 

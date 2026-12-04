@@ -24,6 +24,8 @@ classdef Testmanifoldsampling < matlab.unittest.TestCase
             test_manifold_sampling_flags;
             test_manifold_sampling_options;
             test_evaluate_points_bounds;
+            test_call_user_scripts_bounds;
+            test_msp_snap_to_bounds_flag;
         end
 
         function longTest(testCase)

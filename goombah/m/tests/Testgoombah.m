@@ -36,6 +36,7 @@ classdef Testgoombah < matlab.unittest.TestCase
             test_goombah_failures;
             test_goombah_converge;
             test_goombah_budget_sweep;
+            test_goombah_snap_to_bounds_flag;
         end
 
         function longTest(testCase)
