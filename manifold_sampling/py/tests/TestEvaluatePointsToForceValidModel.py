@@ -16,7 +16,7 @@ evalmod = sys.modules["ibcdfo.manifold_sampling.evaluate_points_to_force_valid_m
 
 
 class TestEvaluatePointsToForceValidModel(unittest.TestCase):
-    def _run(self, xk, L, U, delta):
+    def _run(self, xk, L, U, delta, refuse_call=None):
         n = len(xk)
         p = n
         nf_max = 50
@@ -35,13 +35,16 @@ class TestEvaluatePointsToForceValidModel(unittest.TestCase):
 
         def spy(nf, X, F, h, Hash, Ffun, hfun, x_in, tol, L, U, allow_recalc=0):
             requested.append(np.array(x_in, dtype=float))
+            if len(requested) == refuse_call:
+                return nf, X, F, h, Hash, [], False
             nf += 1
             X[nf] = x_in
             F[nf] = x_in
             return nf, X, F, h, Hash, None, True
 
         with mock.patch.object(evalmod, "call_user_scripts", side_effect=spy):
-            evalmod.evaluate_points_to_force_valid_model(n, 0, 0, delta, X, F, h, Mdir, 0, None, None, Hash, fq_pars, tol, nf_max, L, U)
+            out = evalmod.evaluate_points_to_force_valid_model(n, 0, 0, delta, X, F, h, Mdir, 0, None, None, Hash, fq_pars, tol, nf_max, L, U)
+        self.last_out = out
         return requested
 
     def _assert_feasible(self, requested, L, U):
@@ -82,6 +85,28 @@ class TestEvaluatePointsToForceValidModel(unittest.TestCase):
         L = -np.inf * np.ones(3)
         U = np.inf * np.ones(3)
         self._assert_feasible(self._run(np.zeros(3), L, U, 0.1), L, U)
+
+    def test_refused_point_stops_the_loop_and_propagates(self):
+        # The third path by which a refusal reaches flag -7: a point that
+        # cannot be placed in the bounds must end the loop immediately with
+        # ok = False, not be skipped over.
+        L = np.zeros(3)
+        U = np.ones(3)
+        requested = self._run(np.full(3, 0.5), L, U, 0.1, refuse_call=2)
+        ok = self._out_ok()
+        self.assertFalse(ok)
+        self.assertEqual(len(requested), 2, "no further points should be requested after a refusal")
+        # nf is unchanged by the refused call, so only the first point counted
+        self.assertEqual(self.last_out[3], 1)
+
+    def test_ok_is_true_when_nothing_is_refused(self):
+        L = np.zeros(3)
+        U = np.ones(3)
+        self._run(np.full(3, 0.5), L, U, 0.1)
+        self.assertTrue(self._out_ok())
+
+    def _out_ok(self):
+        return self.last_out[5]
 
 
 if __name__ == "__main__":
