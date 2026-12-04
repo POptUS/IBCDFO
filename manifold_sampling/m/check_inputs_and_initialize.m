@@ -77,6 +77,7 @@ function [n, delta, printf, fq_pars, tol, X, F, hF, Hash, nf, successful, xk_in,
     if ~isfield(Options, 'subprob_switch')
         Options.subprob_switch = 'linprog'; % [str] Solver for the manifold sampling subproblem ('linprog')
     end
+    assert(isnumeric(Options.snap_tol) && isscalar(Options.snap_tol) && isreal(Options.snap_tol) && isfinite(Options.snap_tol) && Options.snap_tol >= 0, "Options.snap_tol must be a nonnegative finite real");
     assert(any(strcmp(Options.subprob_switch, {'linprog', 'GAMS_LP', 'GAMS_QCP'})), "Options.subprob_switch must be 'linprog', 'GAMS_LP', or 'GAMS_QCP'");
 
     n = length(x0);

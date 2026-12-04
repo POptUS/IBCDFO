@@ -1,4 +1,5 @@
 import numpy as np
+from ibcdfo._variable_checks import is_finite_real
 from ibcdfo.pounders import _checkinputss as checkinputss
 
 from .build_p_models import build_p_models
@@ -141,6 +142,10 @@ def manifold_sampling_primal(hfun, Ffun, x0, Low, Upp, nf_max, Options=None, Pri
     subprob_switch = defaults["subprob_switch"]
     if subprob_switch != "linprog":
         raise ValueError(f"Error: Options subprob_switch must be 'linprog' ({subprob_switch})")
+
+    snap_tol = defaults["snap_tol"]
+    if not (is_finite_real(snap_tol) and snap_tol >= 0.0):
+        raise ValueError(f"Error: Options snap_tol must be a nonnegative finite real ({snap_tol})")
 
     # -- Prior dictionary
     if Prior is None:
