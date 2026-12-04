@@ -56,6 +56,7 @@ Cite |ibcdfo|
    :caption: User Guide:
 
    get_started
+   ibcdfo_wide
    pounders
    manifold_sampling
    goombah

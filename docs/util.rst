@@ -1,45 +1,47 @@
 Shared Utilities
 ================
 The ``util`` sub-package contains routines that more than one |ibcdfo| method
-needs.  Nothing in it is part of the public interface of any method, and the
-Python half is exposed only as an internal interface, but the behavior of
-these routines is visible through the methods that call them and is therefore
-documented here.
+uses or could use.  In these sense, they provide |ibcdfo|-wide functionality.
+These routines are for internal use only.
 
-The sub-package also contains the checks of the variables that the methods
-accept from users and the checks of a |minq| installation against the commit
-that this version of |ibcdfo| requires.
+For the |matlab| content, ``util`` is, as usual, a folder that users should
+manually include in the |matlab| path.
+
+Since these utility routines are for internal use, they are not imported into
+the ``ibcdfo.util`` interface.  Therefore the ``ibcdfo.util`` sub-package is
+"empty" or effectively does not exist, as desired.
+
+Functionality that is exposed directly to users through the use of a utility
+routine by methods should potentially be documented in the User Guide.  All
+other functionality and interfaces are documented here.
+
+|minq| version dependence
+-------------------------
+Each version of |ibcdfo| is linked to a specific version of |minq|.  The
+following helpers can be used to determine if an installation adheres to this
+version requirement.
+
+Python |minq|
+^^^^^^^^^^^^^
+.. autofunction:: ibcdfo.util._get_minq_installation.get_minq_installation
+
+|matlab| |minq|
+^^^^^^^^^^^^^^^
+.. mat:autofunction:: util.m.check_minq_installation
+
+Variable check helpers
+----------------------
+Methods and general |ibcdfo| codes should prefer using these Python helper
+functions over manual type/value checking.
+
+.. autofunction:: ibcdfo.util._variable_checks.is_integer
+.. autofunction:: ibcdfo.util._variable_checks.is_finite_real
+.. autofunction:: ibcdfo.util._variable_checks.is_finite_real_numpy_array
+.. autofunction:: ibcdfo.util._variable_checks.is_extended_real_numpy_array
 
 Snapping Points onto the Bounds
 -------------------------------
-A method generates each point that it evaluates from a trust-region subproblem
-solution or from a geometry step, so each such point is bound feasible by
-construction.  Forming the point in floating point can nevertheless leave it a
-rounding error outside :math:`[Low, Upp]`, which ``snap_to_bounds`` cleans up.
-
-With ``viol`` the largest violation of the bounds by the point and
-
-.. math::
-    \mathtt{noise\_tol} = \min\left(\mathtt{snap\_tol},\;
-        10^3 \varepsilon \max(1, \|x\|_\infty)\right),
-
-the three outcomes are
-
-* ``viol`` :math:`\leq` ``noise_tol`` -- the violation is the size of rounding
-  error and the point is snapped onto the bounds silently,
-* ``viol`` :math:`\leq` ``snap_tol`` -- the point is snapped onto the bounds
-  and a warning is issued, and
-* otherwise, or if the point contains a ``NaN`` or :math:`\pm\infty` -- the
-  point is not snapped and a warning is issued.
-
-Taking the minimum above makes ``snap_tol`` a hard ceiling.  No violation
-larger than ``snap_tol`` is snapped, whatever the magnitude of the point.
-Setting ``snap_tol`` to zero therefore refuses every violation, including one
-caused by rounding, which is the strictest available setting rather than the
-most permissive one.
-
-Callers supply ``snap_tol`` and decide what to do with a point that was not
-snapped.  No |ibcdfo| method calls this function yet.
+Please see the User Guide for technical details presented to users.
 
 Python
 ^^^^^^

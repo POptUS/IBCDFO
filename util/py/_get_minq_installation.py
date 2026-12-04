@@ -14,6 +14,7 @@ def get_minq_installation():
     location.
 
     :return: ``(SHA, installation)`` where
+
         * ``SHA`` is the SHA of the MINQ git commit required by this version
           of IBCDFO
         * ``installation`` is a ``dict`` containing useful information regarding
