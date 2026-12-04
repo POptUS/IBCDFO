@@ -25,7 +25,6 @@ def check_inputs_and_initialize(x0, p, nf_max, Options):
         "gamma_inc": Options["gamma_inc"],
         "hfun_test_mode": Options["hfun_test_mode"],
         "snap_tol": Options["snap_tol"],
-        "printf": Options["printf"],
     }
 
     # kappa_mh = 0;    # [dbl] > 0 that bounds the component model Hessians

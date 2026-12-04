@@ -111,7 +111,6 @@ function [n, delta, printf, fq_pars, tol, X, F, hF, Hash, nf, successful, xk_in,
     tol.gamma_inc = Options.gamma_inc; % [dbl] >= 1 for increasing delta
     tol.hfun_test_mode = Options.hfun_test_mode; % [bool] Run some checks every time the hfun is called to see if it is implemented correctly.
     tol.snap_tol = Options.snap_tol; % [dbl] Largest bound violation of a point that is snapped onto the bounds
-    tol.printf = Options.printf; % [int] call_user_scripts says why it refuses a point if nonzero
     % kappa_mh = 0;    % [dbl] > 0 that bounds the component model Hessians
 
     assert(nf_max >= n + 1, "nf_max is less than n+1, exiting");

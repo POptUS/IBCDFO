@@ -17,13 +17,13 @@ class TestSnapToBounds(unittest.TestCase):
 
     def test_feasible_point_is_unchanged(self):
         x = np.array([-1.0, 0.25, 1.0])
-        y, ok, _ = self.snap_quietly(x)
+        y, ok = self.snap_quietly(x)
         self.assertTrue(ok)
         self.assertTrue(np.array_equal(y, x))
 
     def test_noise_is_snapped_silently(self):
         x = np.array([-1.0 - 1.0e-15, 0.0, 1.0 + 1.0e-15])
-        y, ok, _ = self.snap_quietly(x)
+        y, ok = self.snap_quietly(x)
         self.assertTrue(ok)
         self.assertTrue(np.array_equal(y, np.array([-1.0, 0.0, 1.0])))
 
@@ -33,55 +33,62 @@ class TestSnapToBounds(unittest.TestCase):
         # snap_tol leaves room for it.
         Upp = np.full(3, 1.0e10)
         x = np.array([0.0, 0.0, 1.0e10 + 2.0e-3])
-        y, ok, _ = self.snap_quietly(x, -Upp, Upp, snap_tol=1.0e-2)
+        y, ok = self.snap_quietly(x, -Upp, Upp, snap_tol=1.0e-2)
         self.assertTrue(ok)
         self.assertTrue(np.array_equal(y, np.array([0.0, 0.0, 1.0e10])))
 
     def test_snap_tol_caps_the_noise_floor(self):
-        # The same point and bounds, but with the default snap_tol, which is
-        # below the noise floor. snap_tol wins: the point is refused rather
-        # than snapped silently.
+        # The same point and bounds as above, but with the default snap_tol,
+        # which is below the noise floor. snap_tol wins: the point is refused
+        # rather than snapped silently.
         Upp = np.full(3, 1.0e10)
         x = np.array([0.0, 0.0, 1.0e10 + 2.0e-3])
-        y, ok, viol = self.snap_quietly(x, -Upp, Upp)
+        with self.assertWarns(UserWarning):
+            y, ok = snap_to_bounds(x, -Upp, Upp, SNAP_TOL)
         self.assertFalse(ok)
         self.assertTrue(np.array_equal(y, x))
-        # The violation is above snap_tol but below the unclamped noise floor
-        self.assertGreater(viol, SNAP_TOL)
-        self.assertLess(viol, 1.0e3 * np.finfo(float).eps * 1.0e10)
 
     def test_zero_snap_tol_refuses_even_one_ulp(self):
         x = np.array([0.0, 0.0, np.nextafter(1.0, np.inf)])
-        y, ok, _ = self.snap_quietly(x, snap_tol=0.0)
+        with self.assertWarns(UserWarning):
+            y, ok = snap_to_bounds(x, LOW, UPP, 0.0)
         self.assertFalse(ok)
         self.assertTrue(np.array_equal(y, x))
 
     def test_violation_within_snap_tol_warns_and_snaps(self):
         x = np.array([0.0, -1.0 - 1.0e-10, 1.0 + 1.0e-10])
         with self.assertWarns(UserWarning):
-            y, ok, viol = snap_to_bounds(x, LOW, UPP, SNAP_TOL)
+            y, ok = snap_to_bounds(x, LOW, UPP, SNAP_TOL)
         self.assertTrue(ok)
-        self.assertAlmostEqual(viol, 1.0e-10, delta=1.0e-15)
         self.assertTrue(np.array_equal(y, np.array([0.0, -1.0, 1.0])))
 
-    def test_violation_beyond_snap_tol_is_not_ok(self):
+    def test_violation_equal_to_snap_tol_is_snapped(self):
+        # viol is exactly SNAP_TOL here, which the documented contract snaps
+        Upp = np.array([0.0, 0.0, 0.0])
+        x = np.array([0.0, 0.0, SNAP_TOL])
+        with self.assertWarns(UserWarning):
+            y, ok = snap_to_bounds(x, LOW, Upp, SNAP_TOL)
+        self.assertTrue(ok)
+        self.assertTrue(np.array_equal(y, np.zeros(3)))
+
+    def test_violation_beyond_snap_tol_is_not_ok_and_warns(self):
         for x in [np.array([0.0, 0.0, 1.1]), np.array([-1.1, 0.0, 0.0])]:
-            y, ok, viol = snap_to_bounds(x, LOW, UPP, SNAP_TOL)
+            with self.assertWarnsRegex(UserWarning, "not snapping it"):
+                y, ok = snap_to_bounds(x, LOW, UPP, SNAP_TOL)
             self.assertFalse(ok)
             self.assertTrue(np.array_equal(y, x))
-            self.assertAlmostEqual(viol, 0.1, delta=1.0e-15)
 
-    def test_nan_and_inf_are_not_ok(self):
+    def test_nan_and_inf_are_not_ok_and_warn(self):
         Low = np.full(3, -np.inf)
         Upp = np.full(3, np.inf)
         for x in [np.array([0.0, np.nan, 0.0]), np.array([0.0, np.inf, 0.0]), np.array([-np.inf, 0.0, 0.0])]:
-            _, ok, viol = snap_to_bounds(x, Low, Upp, SNAP_TOL)
+            with self.assertWarnsRegex(UserWarning, "NaN or"):
+                _, ok = snap_to_bounds(x, Low, Upp, SNAP_TOL)
             self.assertFalse(ok)
-            self.assertTrue(np.isnan(viol))
 
     def test_infinite_bounds_are_never_violated(self):
         x = np.array([-1.0e300, 0.0, 1.0e300])
-        y, ok, _ = self.snap_quietly(x, np.full(3, -np.inf), np.full(3, np.inf))
+        y, ok = self.snap_quietly(x, np.full(3, -np.inf), np.full(3, np.inf))
         self.assertTrue(ok)
         self.assertTrue(np.array_equal(y, x))
 

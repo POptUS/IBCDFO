@@ -5,15 +5,9 @@ function [nf, X, F, hF, Hash, hashes_at_nf, ok] = call_user_scripts(nf, X, F, hF
         allow_recalc = 0;
     end
 
-    [xnew, ok, viol] = snap_to_bounds(x_in, Low, Upp, tol.snap_tol);
+    % snap_to_bounds warns with the reason when it refuses the point
+    [xnew, ok] = snap_to_bounds(x_in, Low, Upp, tol.snap_tol);
     if ~ok
-        if tol.printf
-            if isnan(viol)
-                disp('The requested point contains a NaN or +/-Inf; not evaluating it.');
-            else
-                fprintf('The requested point violates its bounds by %g > snap_tol = %g; not evaluating it.\n', viol, tol.snap_tol);
-            end
-        end
         hashes_at_nf = {};
         return
     end

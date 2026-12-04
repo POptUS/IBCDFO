@@ -9,15 +9,11 @@ def call_user_scripts(nf, X, F, hF, Hash, Ffun, hfun, x_in, tol, Low, Upp, allow
     if allow_recalc is None:
         allow_recalc = 0
 
-    # If x_in cannot be snapped onto [Low, Upp], nothing is evaluated and ok is False
-    xnew, ok, viol = snap_to_bounds(x_in, Low, Upp, tol["snap_tol"])
+    # If x_in cannot be snapped onto [Low, Upp], nothing is evaluated and ok is
+    # False. snap_to_bounds warns with the reason.
+    xnew, ok = snap_to_bounds(x_in, Low, Upp, tol["snap_tol"])
     if not ok:
-        if tol["printf"]:
-            if np.isnan(viol):
-                print("The requested point contains a NaN or +/-Inf; not evaluating it.")
-            else:
-                print(f"The requested point violates its bounds by {viol:g} > snap_tol = {tol['snap_tol']:g}; not evaluating it.")
-        return nf, X, F, hF, Hash, None, False
+        return nf, X, F, hF, Hash, [], False
 
     for i in range(len(xnew)):
         if Upp[i] - xnew[i] < np.finfo(float).eps * np.abs(Upp[i]) and Upp[i] > xnew[i]:
