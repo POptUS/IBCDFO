@@ -16,14 +16,17 @@ classdef TestSnapToBounds < matlab.unittest.TestCase
 
     properties
         oldpath
+        oldwarn
     end
 
     methods (TestMethodSetup)
 
         function setUp(testCase)
-            warning("on");
             [here_path, ~, ~] = fileparts(mfilename('fullpath'));
             testCase.oldpath = addpath(fullfile(here_path, '..'));
+            % Enable only this warning, and record the prior state so that
+            % teardown can put it back
+            testCase.oldwarn = warning('on', testCase.WARNING_ID);
         end
 
     end
@@ -31,6 +34,7 @@ classdef TestSnapToBounds < matlab.unittest.TestCase
     methods (TestMethodTeardown)
 
         function tearDown(testCase)
+            warning(testCase.oldwarn);
             path(testCase.oldpath);
         end
 
