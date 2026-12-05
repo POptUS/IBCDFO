@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from ibcdfo._variable_checks import is_integer
+from ibcdfo.util._variable_checks import is_integer
 
 
 class TestIsInteger(unittest.TestCase):

@@ -11,6 +11,7 @@ function [] = benchmark_pounders()
 [here_path, ~, ~] = fileparts(mfilename('fullpath'));
 oldpath = addpath(fullfile(here_path, '..'));
 addpath(fullfile(here_path, '..', 'general_h_funs'));
+addpath(fullfile(here_path, '..', '..', '..', 'util', 'm'));
 
 % Ensure that results folder does not contain any preexisting benchmark
 % results.

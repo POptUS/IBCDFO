@@ -56,6 +56,7 @@ Cite |ibcdfo|
    :caption: User Guide:
 
    get_started
+   ibcdfo_wide
    pounders
    manifold_sampling
    goombah
@@ -77,4 +78,5 @@ Cite |ibcdfo|
    python_dev_env
    matlab_dev_env
    documentation
+   util
    new_subpackage

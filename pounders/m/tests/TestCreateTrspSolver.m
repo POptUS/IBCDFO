@@ -48,6 +48,7 @@ classdef TestCreateTrspSolver < matlab.unittest.TestCase
 
             [here_path, ~, ~] = fileparts(mfilename('fullpath'));
             testCase.oldpath = addpath(fullfile(here_path, '..'));
+            addpath(fullfile(here_path, '..', '..', '..', 'util', 'm'));
         end
 
     end

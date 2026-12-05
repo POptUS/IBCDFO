@@ -1,6 +1,6 @@
 import numpy as np
 
-from .._variable_checks import (
+from ..util._variable_checks import (
     is_integer,
     is_finite_real,
     is_finite_real_numpy_array,

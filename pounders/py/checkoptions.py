@@ -1,4 +1,4 @@
-from .._variable_checks import is_finite_real, is_integer
+from ..util._variable_checks import is_finite_real, is_integer
 
 
 def checkoptions(printf, spsolver, batched_Ffun, delta_max, delta_min, delta_inact, gamma_dec, gamma_inc, eta_1, hfun, combinemodels):
