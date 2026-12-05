@@ -7,29 +7,10 @@ def snap_to_bounds(x, Low, Upp, snap_tol):
     r"""
     Snap a point onto the bounds :math:`[Low, Upp]`.
 
-    The point is assumed to be bound feasible by construction, so that any
-    violation of the bounds is the result of forming the point in floating
-    point.  With ``viol`` the largest violation of the bounds by **x** and
-
-    .. math::
-        \mathtt{noise\_tol} = \min\left(\mathtt{snap\_tol},
-            10^3 \varepsilon \max(1, \|x\|_\infty)\right),
-
-    the outcomes are
-
-    * ``viol`` :math:`\leq` ``noise_tol`` - snap the point silently,
-    * ``viol`` :math:`\leq` ``snap_tol`` - warn, then snap the point, and
-    * otherwise - warn and do not snap the point.
-
-    A point that contains a ``NaN`` or :math:`\pm\infty` is never snapped.
-
-    Taking the minimum above makes ``snap_tol`` a hard ceiling.  No violation
-    larger than ``snap_tol`` is snapped, whatever the magnitude of the point,
-    and ``snap_tol`` of zero refuses every violation rather than allowing
-    those of the size of rounding error.
-
-    Every refusal warns so that callers that stop when ``ok`` is ``False`` do
-    not have to report the reason themselves.
+    The rules for when a point is snapped, and how ``snap_tol`` limits that, are
+    given in the "Snapping Points onto the Bounds" section of the User Guide.
+    Every refusal to snap issues a warning, so callers that stop when ``ok`` is
+    ``False`` do not have to report the reason themselves.
 
     :param x: 1D NumPy array that provides the point to snap.
     :param Low: 1D NumPy array that provides the lower bounds.
