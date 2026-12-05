@@ -66,6 +66,8 @@ possible values are
   it does not necessarily indicate a failure. The final :math:`\chi_k` is displayed
   when output is enabled. A small :math:`\chi_k` together with the small radius
   indicates a good result. One should inspect ``hF`` as well.
+* -7 - a point requested by the method could not be placed within
+  ``[Low, Upp]``
 
 .. note::
    Unlike the norm of the gradient in |pounders|, the stationarity measure in

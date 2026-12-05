@@ -23,6 +23,10 @@ function [n, delta, printf, fq_pars, tol, X, F, hF, Hash, nf, successful, xk_in,
     %     * **gamma_inc**      [dbl] >= 1; factor for increasing delta (2)
     %     * **hfun_test_mode** [bool] Check the hfun implementation on every call (1)
     %     * **h_activity_tol** [dbl] Tolerance for declaring an hfun manifold active (min(1e-8, delta_0))
+    %     * **snap_tol**       [dbl] Largest bound violation of a point that is snapped
+    %       onto the bounds; a larger one ends the run with flag -7. This is a hard
+    %       ceiling, so snap_tol = 0 refuses any violation at all, including one
+    %       caused by rounding (1e-6)
     %     * **subprob_switch** [str] Solver for the manifold sampling subproblem: ``'linprog'``, ``'GAMS_LP'``, or ``'GAMS_QCP'`` (``'linprog'``)
 
     global h_activity_tol
@@ -67,9 +71,13 @@ function [n, delta, printf, fq_pars, tol, X, F, hF, Hash, nf, successful, xk_in,
     if ~isfield(Options, 'h_activity_tol')
         Options.h_activity_tol = min(1e-8, Options.delta_0); % [dbl] hfun activity tolerance (min(1e-8, delta_0))
     end
+    if ~isfield(Options, 'snap_tol')
+        Options.snap_tol = 1e-6; % [dbl] Largest bound violation of a point that is snapped onto the bounds (1e-6)
+    end
     if ~isfield(Options, 'subprob_switch')
         Options.subprob_switch = 'linprog'; % [str] Solver for the manifold sampling subproblem ('linprog')
     end
+    assert(isnumeric(Options.snap_tol) && isscalar(Options.snap_tol) && isreal(Options.snap_tol) && isfinite(Options.snap_tol) && Options.snap_tol >= 0, "Options.snap_tol must be a nonnegative finite real");
     assert(any(strcmp(Options.subprob_switch, {'linprog', 'GAMS_LP', 'GAMS_QCP'})), "Options.subprob_switch must be 'linprog', 'GAMS_LP', or 'GAMS_QCP'");
 
     n = length(x0);
@@ -106,6 +114,7 @@ function [n, delta, printf, fq_pars, tol, X, F, hF, Hash, nf, successful, xk_in,
     tol.gamma_dec = Options.gamma_dec; % [dbl] in (0, 1) for shrinking delta
     tol.gamma_inc = Options.gamma_inc; % [dbl] >= 1 for increasing delta
     tol.hfun_test_mode = Options.hfun_test_mode; % [bool] Run some checks every time the hfun is called to see if it is implemented correctly.
+    tol.snap_tol = Options.snap_tol; % [dbl] Largest bound violation of a point that is snapped onto the bounds
     % kappa_mh = 0;    % [dbl] > 0 that bounds the component model Hessians
 
     assert(nf_max >= n + 1, "nf_max is less than n+1, exiting");

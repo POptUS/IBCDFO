@@ -1,10 +1,16 @@
-function [nf, X, F, hF, Hash, hashes_at_nf] = call_user_scripts(nf, X, F, hF, Hash, Ffun, hfun, x_in, tol, Low, Upp, allow_recalc)
+function [nf, X, F, hF, Hash, hashes_at_nf, ok] = call_user_scripts(nf, X, F, hF, Hash, Ffun, hfun, x_in, tol, Low, Upp, allow_recalc)
     % Call user scripts Ffun and hfun; saves their output to the appropriate arrays
+    % If x_in cannot be snapped onto [Low, Upp], nothing is evaluated and ok is false
     if nargin < 12
         allow_recalc = 0;
     end
 
-    xnew = min(Upp, max(Low, x_in));
+    % snap_to_bounds warns with the reason when it refuses the point
+    [xnew, ok] = snap_to_bounds(x_in, Low, Upp, tol.snap_tol);
+    if ~ok
+        hashes_at_nf = {};
+        return
+    end
 
     for i = 1:length(xnew) % ! This will need to be cleaned up eventually
         if Upp(i) - xnew(i) < eps * abs(Upp(i)) && Upp(i) > xnew(i)

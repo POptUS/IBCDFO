@@ -1,4 +1,5 @@
 import numpy as np
+from ibcdfo.util import snap_to_bounds
 
 
 def call_user_scripts(nf, X, F, hF, Hash, Ffun, hfun, x_in, tol, Low, Upp, allow_recalc=0):
@@ -8,7 +9,11 @@ def call_user_scripts(nf, X, F, hF, Hash, Ffun, hfun, x_in, tol, Low, Upp, allow
     if allow_recalc is None:
         allow_recalc = 0
 
-    xnew = np.minimum(Upp, np.maximum(Low, x_in))
+    # If x_in cannot be snapped onto [Low, Upp], nothing is evaluated and ok is
+    # False. snap_to_bounds warns with the reason.
+    xnew, ok = snap_to_bounds(x_in, Low, Upp, tol["snap_tol"])
+    if not ok:
+        return nf, X, F, hF, Hash, [], False
 
     for i in range(len(xnew)):
         if Upp[i] - xnew[i] < np.finfo(float).eps * np.abs(Upp[i]) and Upp[i] > xnew[i]:
@@ -42,4 +47,4 @@ def call_user_scripts(nf, X, F, hF, Hash, Ffun, hfun, x_in, tol, Low, Upp, allow
         assert np.any(np.abs(h_dummy1 - h_dummy2) <= 1e-8), "hfun values don't agree when " + hfun.__name__ + " is re-called with the same inputs"
         assert np.all(grad_dummy1 == grad_dummy2), "hfun gradients don't agree when " + hfun.__name__ + " is being re-called with the same inputs"
 
-    return nf, X, F, hF, Hash, hashes_at_nf
+    return nf, X, F, hF, Hash, hashes_at_nf, True

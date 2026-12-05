@@ -37,6 +37,10 @@ function [X, F, hF, xk_in, flag] = manifold_sampling_primal(hfun, Ffun, x0, Low,
 %     * **gamma_inc**      [dbl] >= 1; factor for increasing delta (2)
 %     * **hfun_test_mode** [bool] Check the hfun implementation on every call (1)
 %     * **h_activity_tol** [dbl] Tolerance for declaring an hfun manifold active (min(1e-8, delta_0))
+%     * **snap_tol**       [dbl] Largest bound violation of a point that is snapped
+%       onto the bounds; a larger one ends the run with flag -7. This is a hard
+%       ceiling, so snap_tol = 0 refuses any violation at all, including one
+%       caused by rounding (1e-6)
 %     * **subprob_switch** [str] Solver for the manifold sampling subproblem (``'linprog'``):
 %
 %       * ``'linprog'`` - Solve the linear program with ``linprog``
@@ -70,7 +74,8 @@ function [X, F, hF, xk_in, flag] = manifold_sampling_primal(hfun, Ffun, x0, Low,
 %      * **flag** - Termination criteria flag (See general documentation):
 %        0 for normal termination, 1 if the budget was exhausted, -1 if model
 %        building failed, -6 if ``delta_min`` was reached without satisfying
-%        ``g_tol``. A flag of -6 is a common way for a successful run to end;
+%        ``g_tol``, -7 if a point requested by the method could not be placed
+%        within [Low, Upp]. A flag of -6 is a common way for a successful run to end;
 %        check the final ``chi_k`` that is displayed, and ``hF``.
 
 % Some other values
@@ -91,6 +96,7 @@ function [X, F, hF, xk_in, flag] = manifold_sampling_primal(hfun, Ffun, x0, Low,
 % We use POUNDERS checkinputss function
 [here_path, ~, ~] = fileparts(mfilename('fullpath'));
 addpath(fullfile(here_path, '..', '..', 'pounders', 'm'));
+addpath(fullfile(here_path, '..', '..', 'util', 'm'));
 
 if nargin < 7
     Options = [];
@@ -154,7 +160,11 @@ while nf < nf_max && delta > tol.mindelta
     while nf < nf_max
 
         % Line 4: build models
-        [Gres, Hres, X, F, hF, nf, Hash] = build_p_models(nf, nf_max, xk_in, delta, F, X, hF, Hres, fq_pars, tol, hfun, Ffun, Hash, Low, Upp);
+        [Gres, Hres, X, F, hF, nf, Hash, ok] = build_p_models(nf, nf_max, xk_in, delta, F, X, hF, Hres, fq_pars, tol, hfun, Ffun, Hash, Low, Upp);
+        if ~ok
+            [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -7, printf);
+            return
+        end
         if isempty(Gres)
             [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -1, printf);
             return
@@ -199,8 +209,12 @@ while nf < nf_max && delta > tol.mindelta
         end
 
         % Line 12: Evaluate F
-        [nf, X, F, hF, Hash, hashes_at_nf] = ...
+        [nf, X, F, hF, Hash, hashes_at_nf, ok] = ...
             call_user_scripts(nf, X, F, hF, Hash, Ffun, hfun, X(xk_in, :) + s_k', tol, Low, Upp, 1);
+        if ~ok
+            [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -7, printf);
+            return
+        end
 
         % Line 13: Compute rho_k
         ared = hF(xk_in) - hF(nf);

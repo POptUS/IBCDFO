@@ -19,6 +19,7 @@ ALL_OPTIONS_KEYS = {
     "gamma_dec",
     "gamma_inc",
     "hfun_test_mode",
+    "snap_tol",
     "subprob_switch",
 }
 
@@ -41,6 +42,7 @@ def compute_default_options():
         "gamma_dec": 0.5,
         "gamma_inc": 2,
         "hfun_test_mode": 1,
+        "snap_tol": 1e-6,
         "subprob_switch": "linprog",
     }
     assert set(defaults) == ALL_OPTIONS_KEYS

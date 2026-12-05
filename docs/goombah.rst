@@ -134,6 +134,8 @@ those of manifold sampling (see :ref:`msp_section`):
   the starting point.
 * -6 - the trust-region radius reached its minimum without satisfying the
   stationarity tolerance.
+* -7 - a point requested by the method could not be placed within
+  ``[Low, Upp]``.
 
 |matlab|
 ^^^^^^^^

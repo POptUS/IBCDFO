@@ -52,6 +52,10 @@ function [X, F, hF, xk_in, flag] = goombah(hfun, Ffun, x0, Low, Upp, nf_max, Opt
     %       * **beta_exp**       [dbl] Exponent in the denominator of the |goombah| step ratio (1.0)
     %       * **hfun_test_mode** [bool] Check the hfun implementation on every call (1)
     %       * **h_activity_tol** [dbl] Tolerance for declaring an hfun manifold active (min(1e-8, delta_0))
+    %       * **snap_tol**       [dbl] Largest bound violation of a point that is snapped
+    %         onto the bounds; a larger one ends the run with flag -7. This is a hard
+    %         ceiling, so snap_tol = 0 refuses any violation at all, including one
+    %         caused by rounding (1e-6)
     %       * **subprob_switch** [str] Solver for the manifold sampling
     %         subproblems that |goombah| solves as a recourse (``'linprog'``):
     %
@@ -83,12 +87,14 @@ function [X, F, hF, xk_in, flag] = goombah(hfun, Ffun, x0, Low, Upp, nf_max, Opt
     %         for ``manifold_sampling_primal``: 0 for normal termination, 1 if
     %         the budget was exhausted, -1 if model building failed or **Ffun** failed, and -6 if
     %         the trust-region radius reached its minimum without satisfying the
-    %         stationarity tolerance. A flag of -6 is a common way for a successful
+    %         stationarity tolerance, and -7 if a point requested by the method
+    %         could not be placed within [Low, Upp]. A flag of -6 is a common way for a successful
     %         run to end; check the final ``chi_k`` that is displayed, and ``hF``
 
     [here_path, ~, ~] = fileparts(mfilename('fullpath'));
     repo_root = fullfile(here_path, '..', '..');
     addpath(fullfile(repo_root, 'pounders', 'm'));
+    addpath(fullfile(repo_root, 'util', 'm'));
     addpath(fullfile(repo_root, 'manifold_sampling', 'm'));
     addpath(fullfile(repo_root, 'goombah', 'm', 'subproblems'));
 
@@ -162,7 +168,11 @@ function [X, F, hF, xk_in, flag] = goombah(hfun, Ffun, x0, Low, Upp, nf_max, Opt
         [~, xk_in] = min(hF(1:nf));
         % ================================
         % Build p component models
-        [Gres, Hres, X, F, hF, nf, Hash] = build_p_models(nf, nf_max, xk_in, delta, F, X, hF, Hres, fq_pars, tol, hfun, Ffun, Hash, Low, Upp);
+        [Gres, Hres, X, F, hF, nf, Hash, ok] = build_p_models(nf, nf_max, xk_in, delta, F, X, hF, Hres, fq_pars, tol, hfun, Ffun, Hash, Low, Upp);
+        if ~ok
+            [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -7, printf);
+            return
+        end
 
         if isempty(Gres)
             [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -1, printf);
@@ -185,7 +195,11 @@ function [X, F, hF, xk_in, flag] = goombah(hfun, Ffun, x0, Low, Upp, nf_max, Opt
             rho_k = -inf;
         else
             % Evaluate F
-            [nf, X, F, hF, Hash] = call_user_scripts(nf, X, F, hF, Hash, Ffun, hfun, X(xk_in, :) + s_k, tol, Low, Upp, 1);
+            [nf, X, F, hF, Hash, ~, ok] = call_user_scripts(nf, X, F, hF, Hash, Ffun, hfun, X(xk_in, :) + s_k, tol, Low, Upp, 1);
+            if ~ok
+                [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -7, printf);
+                return
+            end
             rho_k = (hF(xk_in) - hF(nf)) / min(1.0, delta^(1.0 + beta_exp));
         end
 
@@ -203,7 +217,11 @@ function [X, F, hF, xk_in, flag] = goombah(hfun, Ffun, x0, Low, Upp, nf_max, Opt
             while nf < nf_max
 
                 % Line 4: build models
-                [Gres, Hres, X, F, hF, nf, Hash] = build_p_models(nf, nf_max, xk_in, delta, F, X, hF, Hres, fq_pars, tol, hfun, Ffun, Hash, Low, Upp);
+                [Gres, Hres, X, F, hF, nf, Hash, ok] = build_p_models(nf, nf_max, xk_in, delta, F, X, hF, Hres, fq_pars, tol, hfun, Ffun, Hash, Low, Upp);
+                if ~ok
+                    [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -7, printf);
+                    return
+                end
                 if isempty(Gres)
                     [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -1, printf);
                     return
@@ -248,8 +266,12 @@ function [X, F, hF, xk_in, flag] = goombah(hfun, Ffun, x0, Low, Upp, nf_max, Opt
                 end
 
                 % Line 12: Evaluate F
-                [nf, X, F, hF, Hash, hashes_at_nf] = ...
+                [nf, X, F, hF, Hash, hashes_at_nf, ok] = ...
                     call_user_scripts(nf, X, F, hF, Hash, Ffun, hfun, X(xk_in, :) + s_k_msp', tol, Low, Upp, 1);
+                if ~ok
+                    [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -7, printf);
+                    return
+                end
 
                 % Line 13: Compute rho_k
                 ared = hF(xk_in) - hF(nf);

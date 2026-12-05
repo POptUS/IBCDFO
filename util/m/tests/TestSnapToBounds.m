@@ -1,0 +1,138 @@
+% From MATLAB and the directory containing this file, execute
+%     >> runtests
+%
+% If you would like to run this from a different folder that includes these
+% tests as a subfolder, then from that folder execute
+%     >> runtests("IncludeSubfolders", true)
+%
+
+classdef TestSnapToBounds < matlab.unittest.TestCase
+    properties (Constant)
+        WARNING_ID = 'IBCDFO:snapToBounds'
+        LOW = [-1.0, -1.0, -1.0]
+        UPP = [1.0, 1.0, 1.0]
+        SNAP_TOL = 1e-6
+    end
+
+    properties
+        oldpath
+        oldwarn
+    end
+
+    methods (TestMethodSetup)
+
+        function setUp(testCase)
+            [here_path, ~, ~] = fileparts(mfilename('fullpath'));
+            testCase.oldpath = addpath(fullfile(here_path, '..'));
+            % Enable only this warning, and record the prior state so that
+            % teardown can put it back
+            testCase.oldwarn = warning('on', testCase.WARNING_ID);
+        end
+
+    end
+
+    methods (TestMethodTeardown)
+
+        function tearDown(testCase)
+            warning(testCase.oldwarn);
+            path(testCase.oldpath);
+        end
+
+    end
+
+    methods (Test)
+
+        function testFeasiblePointIsUnchanged(testCase)
+            x = [-1.0, 0.25, 1.0];
+            [y, ok] = testCase.verifyWarningFree(@() snap_to_bounds(x, testCase.LOW, testCase.UPP, testCase.SNAP_TOL));
+            testCase.verifyTrue(ok);
+            testCase.verifyEqual(y, x);
+        end
+
+        function testNoiseIsSnappedSilently(testCase)
+            x = [-1.0 - 1e-15, 0.0, 1.0 + 1e-15];
+            [y, ok] = testCase.verifyWarningFree(@() snap_to_bounds(x, testCase.LOW, testCase.UPP, testCase.SNAP_TOL));
+            testCase.verifyTrue(ok);
+            testCase.verifyEqual(y, [-1.0, 0.0, 1.0]);
+        end
+
+        function testNoiseScalesWithX(testCase)
+            % At |x| = 1e10 the noise floor is 1e3 * eps * 1e10 = 2.2e-3, so a
+            % violation of 2e-3 is rounding-sized and snaps silently, provided
+            % snap_tol leaves room for it.
+            Upp = 1e10 * ones(1, 3);
+            x = [0.0, 0.0, 1e10 + 2e-3];
+            [y, ok] = testCase.verifyWarningFree(@() snap_to_bounds(x, -Upp, Upp, 1e-2));
+            testCase.verifyTrue(ok);
+            testCase.verifyEqual(y, [0.0, 0.0, 1e10]);
+        end
+
+        function testSnapTolCapsTheNoiseFloor(testCase)
+            % The same point and bounds, but with a snap_tol below the noise
+            % floor. snap_tol wins: the point is refused, not snapped silently.
+            Upp = 1e10 * ones(1, 3);
+            x = [0.0, 0.0, 1e10 + 2e-3];
+            [y, ok] = testCase.verifyWarning(@() snap_to_bounds(x, -Upp, Upp, testCase.SNAP_TOL), testCase.WARNING_ID);
+            testCase.verifyFalse(ok);
+            testCase.verifyEqual(y, x);
+        end
+
+        function testZeroSnapTolRefusesEvenOneUlp(testCase)
+            x = [0.0, 0.0, 1.0 + eps(1.0)];
+            [y, ok] = testCase.verifyWarning(@() snap_to_bounds(x, testCase.LOW, testCase.UPP, 0.0), testCase.WARNING_ID);
+            testCase.verifyFalse(ok);
+            testCase.verifyEqual(y, x);
+        end
+
+        function testViolationWithinSnapTolWarnsAndSnaps(testCase)
+            x = [0.0, -1.0 - 1e-10, 1.0 + 1e-10];
+            [y, ok] = testCase.verifyWarning(@() snap_to_bounds(x, testCase.LOW, testCase.UPP, testCase.SNAP_TOL), testCase.WARNING_ID);
+            testCase.verifyTrue(ok);
+            testCase.verifyEqual(y, [0.0, -1.0, 1.0]);
+        end
+
+        function testViolationEqualToSnapTolIsSnapped(testCase)
+            % viol is exactly snap_tol here, which the documented contract snaps
+            Upp = [0.0, 0.0, 0.0];
+            x = [0.0, 0.0, testCase.SNAP_TOL];
+            [y, ok] = testCase.verifyWarning(@() snap_to_bounds(x, testCase.LOW, Upp, testCase.SNAP_TOL), testCase.WARNING_ID);
+            testCase.verifyTrue(ok);
+            testCase.verifyEqual(y, [0.0, 0.0, 0.0]);
+        end
+
+        function testViolationBeyondSnapTolIsNotOkAndWarns(testCase)
+            bad = {[0.0, 0.0, 1.1], [-1.1, 0.0, 0.0]};
+            for i = 1:numel(bad)
+                [y, ok] = testCase.verifyWarning(@() snap_to_bounds(bad{i}, testCase.LOW, testCase.UPP, testCase.SNAP_TOL), testCase.WARNING_ID);
+                testCase.verifyFalse(ok);
+                testCase.verifyEqual(y, bad{i});
+            end
+        end
+
+        function testNanAndInfAreNotOkAndWarn(testCase)
+            Low = -inf(1, 3);
+            Upp = inf(1, 3);
+            bad = {[0.0, NaN, 0.0], [0.0, inf, 0.0], [-inf, 0.0, 0.0]};
+            for i = 1:numel(bad)
+                [~, ok] = testCase.verifyWarning(@() snap_to_bounds(bad{i}, Low, Upp, testCase.SNAP_TOL), testCase.WARNING_ID);
+                testCase.verifyFalse(ok);
+            end
+        end
+
+        function testInfiniteBoundsAreNeverViolated(testCase)
+            x = [-1.0e300, 0.0, 1.0e300];
+            [y, ok] = testCase.verifyWarningFree(@() snap_to_bounds(x, -inf(1, 3), inf(1, 3), testCase.SNAP_TOL));
+            testCase.verifyTrue(ok);
+            testCase.verifyEqual(y, x);
+        end
+
+        function testBadInputsAssert(testCase)
+            testCase.verifyError(@() snap_to_bounds([0.0, 0.0], testCase.LOW, testCase.UPP, testCase.SNAP_TOL), ?MException);
+            testCase.verifyError(@() snap_to_bounds([0.0, 0.0, 0.0], testCase.LOW, testCase.UPP, -1.0), ?MException);
+            % Columns are rejected rather than silently mishandled: max reduces
+            % column-wise, so viol would come back as a 1-by-2 row
+            testCase.verifyError(@() snap_to_bounds(zeros(3, 1), testCase.LOW', testCase.UPP', testCase.SNAP_TOL), ?MException);
+        end
+
+    end
+end
