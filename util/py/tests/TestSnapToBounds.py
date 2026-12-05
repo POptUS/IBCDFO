@@ -37,6 +37,17 @@ class TestSnapToBounds(unittest.TestCase):
         self.assertTrue(ok)
         self.assertTrue(np.array_equal(y, np.array([0.0, 0.0, 1.0e10])))
 
+    def test_violation_equal_to_noise_tol_is_silent(self):
+        # A violation exactly equal to noise_tol is still rounding error, so it
+        # is snapped without a warning.  snap_quietly turns any warning into an
+        # error, so this fails if the comparison ever becomes >=.
+        noise_tol = 1.0e3 * np.finfo(float).eps
+        x = np.array([0.0, 0.0, noise_tol])
+        Upp = np.zeros(3)
+        y, ok = self.snap_quietly(x, LOW, Upp, SNAP_TOL)
+        self.assertTrue(ok)
+        self.assertTrue(np.array_equal(y, np.zeros(3)))
+
     def test_snap_tol_caps_the_noise_floor(self):
         # The same point and bounds as above, but with a snap_tol below the
         # noise floor.  snap_tol wins and the point is refused rather than

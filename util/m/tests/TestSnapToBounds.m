@@ -71,6 +71,18 @@ classdef TestSnapToBounds < matlab.unittest.TestCase
             testCase.verifyEqual(y, [0.0, 0.0, 1e10]);
         end
 
+        function testViolationEqualToNoiseTolIsSilent(testCase)
+            % A violation exactly equal to noise_tol is still rounding error, so it
+            % is snapped without a warning.  verifyWarningFree fails on any warning,
+            % so this fails if the comparison ever becomes >=.
+            noise_tol = 1e3 * eps;
+            x = [0.0, 0.0, noise_tol];
+            Upp = zeros(1, 3);
+            [y, ok] = testCase.verifyWarningFree(@() snap_to_bounds(x, testCase.LOW, Upp, testCase.SNAP_TOL));
+            testCase.verifyTrue(ok);
+            testCase.verifyEqual(y, zeros(1, 3));
+        end
+
         function testSnapTolCapsTheNoiseFloor(testCase)
             % The same point and bounds as above, but with a snap_tol below the
             % noise floor.  snap_tol wins and the point is refused rather than

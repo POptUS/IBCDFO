@@ -110,13 +110,15 @@ The outcomes of the "snap-to" correction are
   and a warning is issued, regardless of the magnitude of :math:`\psp`.
 * :math:`\mathtt{noise\_tol} < \mathtt{viol} \le \mathtt{snap\_tol}` -- the point
   is snapped onto the bounds and a warning is issued.
-* :math:`0 < \mathtt{viol} \le \mathtt{noise\_tol}` -- the violation is the size
-  of rounding error and the point is snapped onto the bounds silently.
+* :math:`0 < \mathtt{viol} \le \mathtt{noise\_tol}` -- the violation is treated
+  as rounding error and the point is snapped onto the bounds silently.
 
 Note that the definition of ``noise_tol`` makes ``snap_tol`` a hard ceiling.
 Setting ``snap_tol`` to zero therefore refuses every violation, including one
 caused by rounding, which is the strictest available setting.
 
 Users supply ``snap_tol`` to |ibcdfo| methods (or accept default values if
-provided).  They are responsible for assessing if snap-to warnings are
-acceptable and must decide how to proceed if a point could not be snapped.
+provided). Users are responsible for assessing whether warnings associated with
+successful snapping are acceptable. If a point is rejected because it contains
+a nonfinite value or violates its bounds by more than ``snap_tol``, the method
+terminates with ``flag = -7`` without evaluating the point.

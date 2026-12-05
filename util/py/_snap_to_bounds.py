@@ -16,9 +16,10 @@ def snap_to_bounds(x, Low, Upp, snap_tol):
     :param Low: 1D NumPy array that provides the lower bounds.
     :param Upp: 1D NumPy array that provides the upper bounds.
     :param snap_tol: largest violation of the bounds that is snapped.
-    :return: ``(x, ok)`` where ``x`` is the snapped point, which is unchanged
-        if ``ok`` is ``False``, and ``ok`` is ``False`` if the point was not
-        snapped.
+    :return: ``(x, ok)`` where ``ok`` is ``True`` if the point
+        was already feasible or was successfully snapped onto
+        the bounds. If ``ok`` is ``False``, the point was
+        rejected and is returned unchanged.
     """
     assert isinstance(x, np.ndarray), "x is not a NumPy array"
     assert isinstance(Low, np.ndarray), "Low is not a NumPy array"
