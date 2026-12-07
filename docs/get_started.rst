@@ -86,16 +86,9 @@ the |ibcdfo| `repository`_ and adding
     /path/to/MINQ/m/minq5
     /path/to/MINQ/m/minq8
 
-to the |matlab| path.  Calling a |matlab| method directly also requires adding
-the folder of that method, |eg| ``/path/to/IBCDFO/pounders/m``, as well as
-
-.. code:: console
-
-    /path/to/IBCDFO/util/m
-
-which contains the routines that the methods share.  To simplify testing,
-|matlab| users should prefer installing |bendfo| in the same folder as their
-|ibcdfo| clone.
+to the |matlab| path in addition to the method's path (|eg|
+``/path/to/IBCDFO/pounders/m``).  To simplify testing, |matlab| users should
+prefer installing |bendfo| in the same folder as their |ibcdfo| clone.
 
 To run tests,
 
