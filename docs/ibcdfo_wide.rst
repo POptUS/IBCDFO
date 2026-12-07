@@ -1,3 +1,5 @@
+.. _ibcdfo_wide_design_section:
+
 Common Design and Functionality
 ===============================
 

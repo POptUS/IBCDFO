@@ -6,8 +6,9 @@ are private and internal, so they are not part of any public interface.  The
 Python routines are referenced below by their private names.
 
 Functionality that is exposed directly to users through the use of a utility
-routine by methods should potentially be documented in the User Guide.  All
-other functionality and interfaces are documented here.
+routine by methods should potentially be documented in
+:numref:`ibcdfo_wide_design_section` of the User Guide.  All other functionality
+and interfaces are documented here.
 
 |minq| version dependence
 -------------------------
@@ -35,9 +36,9 @@ functions over manual type/value checking.
 
 Snapping Points onto the Bounds
 -------------------------------
-The rules for snapping are described for users in :doc:`Common Design and
-Functionality <ibcdfo_wide>`.  The helper below is private and is documented
-here for developers.
+The rules for snapping are described for users in
+:numref:`ibcdfo_wide_design_section` of the User Guide.  The helpers below are
+private and are documented here for developers.
 
 Python
 ^^^^^^
