@@ -3,7 +3,7 @@ import functools
 
 import numpy as np
 
-from ..util._variable_checks import is_integer
+from .._util._variable_checks import is_integer
 from ._force_Ffun_to_batched import force_Ffun_to_batched
 from .bmpts import bmpts
 from .checkinputss import checkinputss

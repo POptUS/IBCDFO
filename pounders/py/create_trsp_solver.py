@@ -3,8 +3,8 @@ import warnings
 
 import numpy as np
 
-from ..util._get_minq_installation import get_minq_installation
-from ..util._variable_checks import is_finite_real_numpy_array
+from .._util._get_minq_installation import get_minq_installation
+from .._util._variable_checks import is_finite_real_numpy_array
 from .bqmin import bqmin
 from .constants import TRSP_SOLVER_MINQ5, TRSP_SOLVER_ROL, TRSP_SOLVER_SIMPLE, WARNING_SIMPLE_TRSP
 
