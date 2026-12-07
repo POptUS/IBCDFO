@@ -17,7 +17,7 @@ version requirement.
 
 Python |minq|
 ^^^^^^^^^^^^^
-.. autofunction:: ibcdfo.util._get_minq_installation.get_minq_installation
+.. autofunction:: ibcdfo._util._get_minq_installation.get_minq_installation
 
 |matlab| |minq|
 ^^^^^^^^^^^^^^^
@@ -28,10 +28,10 @@ Variable check helpers
 Methods and general |ibcdfo| codes should prefer using these Python helper
 functions over manual type/value checking.
 
-.. autofunction:: ibcdfo.util._variable_checks.is_integer
-.. autofunction:: ibcdfo.util._variable_checks.is_finite_real
-.. autofunction:: ibcdfo.util._variable_checks.is_finite_real_numpy_array
-.. autofunction:: ibcdfo.util._variable_checks.is_extended_real_numpy_array
+.. autofunction:: ibcdfo._util._variable_checks.is_integer
+.. autofunction:: ibcdfo._util._variable_checks.is_finite_real
+.. autofunction:: ibcdfo._util._variable_checks.is_finite_real_numpy_array
+.. autofunction:: ibcdfo._util._variable_checks.is_extended_real_numpy_array
 
 Snapping Points onto the Bounds
 -------------------------------
@@ -41,7 +41,7 @@ here for developers.
 
 Python
 ^^^^^^
-.. autofunction:: ibcdfo.util._snap_to_bounds.snap_to_bounds
+.. autofunction:: ibcdfo._util._snap_to_bounds.snap_to_bounds
 
 |matlab|
 ^^^^^^^^
