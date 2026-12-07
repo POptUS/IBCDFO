@@ -39,6 +39,7 @@ old_cwd = cd(CLONE_ROOT);
 % "discover" this script.  In such cases, this test script will run itself.
 SUBPACKAGES = [string(fullfile(CLONE_ROOT, 'pounders', 'm'))
                string(fullfile(CLONE_ROOT, 'manifold_sampling', 'm'))
+               string(fullfile(CLONE_ROOT, 'goombah', 'm'))
                string(fullfile(CLONE_ROOT, 'util', 'm'))];
 runtests(SUBPACKAGES, "IncludeSubfolders", true, "ReportCoverageFor", pwd);
 
