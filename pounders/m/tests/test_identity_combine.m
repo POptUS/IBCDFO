@@ -1,3 +1,8 @@
+% To run this test, you must first install a BenDFO clone and add
+%    /path/to/BenDFO/data
+%    /path/to/BenDFO/m
+% to the MATLAB path.
+
 function test_identity_combine()
     % This is a matlab test trying to reproduce the behavior of the python test
     % pounders/py/tests/test_showing_odd_pounders_formquad_interpolation_behavior.py
@@ -6,7 +11,6 @@ function test_identity_combine()
     [here_path, ~, ~] = fileparts(mfilename('fullpath'));
     oldpath = addpath(fullfile(here_path, '..'));
     addpath(fullfile(here_path, '..', 'general_h_funs'));
-    addpath(fullfile(here_path, '..', '..', '..', 'util', 'm'));
 
     load dfo.dat;
 

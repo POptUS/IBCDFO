@@ -14,7 +14,6 @@ function [] = test_bounds_and_sp1()
 [here_path, ~, ~] = fileparts(mfilename('fullpath'));
 oldpath = addpath(fullfile(here_path, '..'));
 addpath(fullfile(here_path, '..', 'general_h_funs'));
-addpath(fullfile(here_path, '..', '..', '..', 'util', 'm'));
 
 nf_max = 100;
 g_tol = 1e-13;
@@ -52,7 +51,6 @@ for row = [7, 8]
     xk_in = 1;
     delta_0 = 0.1;
     printf = 1;
-    spsolver = 1;
 
     Ffun = @(x)calfun_wrapper(x, BenDFO, 'smooth');
     F_init = Ffun(X_0)';
