@@ -34,15 +34,15 @@ functions over manual type/value checking.
 .. autofunction:: ibcdfo._util._variable_checks.is_finite_real_numpy_array
 .. autofunction:: ibcdfo._util._variable_checks.is_extended_real_numpy_array
 
-Snapping Points onto the Bounds
--------------------------------
-The rules for snapping are described for users in
+Projecting Points onto the Bounds
+---------------------------------
+The projection rules are described for users in
 :numref:`ibcdfo_wide_design_section` of the User Guide.  The helpers below are
 private and are documented here for developers.
 
 Python
 ^^^^^^
-.. autofunction:: ibcdfo._util._snap_to_bounds.snap_to_bounds
+.. autofunction:: ibcdfo._util._project_onto_bounds.project_onto_bounds
 
 |matlab|
 ^^^^^^^^

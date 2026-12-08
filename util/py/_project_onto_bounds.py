@@ -7,7 +7,7 @@ from ._variable_checks import (
 )
 
 
-def project_onto_feasible_set(x, Low, Upp, proj_tol):
+def project_onto_bounds(x, Low, Upp, proj_tol):
     """
     Project the given point **x** onto the region specified by [**Low**, **Upp**].
 
@@ -19,9 +19,9 @@ def project_onto_feasible_set(x, Low, Upp, proj_tol):
     :param Upp: 1D NumPy array containing the upper bounds.
     :param proj_tol: nonnegative finite scalar specifying the largest
         acceptable violation of the bounds.
-    :return: (**x_bdd**, **msg**) where
+    :return: (**x_proj**, **msg**) where
 
-        * **x_bdd** is ``None`` if **x** contains a NaN or +/-Inf or if it
+        * **x_proj** is ``None`` if **x** contains a NaN or +/-Inf or if it
           violates its bounds by more than **proj_tol**. Otherwise, it
           is the projection of **x** onto the region.
         * **msg** is ``None`` if **x** is feasible or its bound violation

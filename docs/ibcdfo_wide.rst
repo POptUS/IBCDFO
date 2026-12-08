@@ -82,8 +82,8 @@ In |matlab|, Ffun takes and returns row vectors, as in
         ...
     end
 
-Snapping Points onto the Bounds
--------------------------------
+Projecting Points onto the Bounds
+---------------------------------
 .. note::
     The integration of this technique is a work in progress.  No |ibcdfo| method
     implements this functionality yet.
@@ -93,37 +93,36 @@ subproblem solution or from a geometry step.  Therefore each point is bound
 feasible by construction.  Rounding error resulting from forming the point in a
 floating point number system can nevertheless leave it outside :math:`[Low,
 Upp]`.  All |ibcdfo| methods address this technical issue by error checking each
-point and, when necessary, snapping it to the bounds in accordance with the same
-set of rules.
+point and, when necessary, projecting it onto the bounds in accordance with the
+same set of rules.
 
 For a given point :math:`\psp`, methods will terminate with ``flag = -7`` if
 :math:`\psp` contains a ``NaN`` or a :math:`\pm\infty`.  If :math:`\psp` does
-not violate the bounds, then the "snap-to" check accepts :math:`\psp` without
-change.
+not violate the bounds, then the projection accepts :math:`\psp` without change.
 
 Otherwise, let :math:`\mathtt{viol} > 0` be the largest violation of the bounds
-and :math:`\mathtt{snap\_tol}` be a user-provided non-negative tolerance.
+and :math:`\mathtt{proj\_tol}` be a user-provided non-negative tolerance.
 Define
 
 .. math::
-    0 \le \mathtt{noise\_tol} = \min\left(\mathtt{snap\_tol},\;
+    0 \le \mathtt{noise\_tol} = \min\left(\mathtt{proj\_tol},\;
         10^3 \varepsilon \max(1, \norm{\psp}_\infty)\right) \le
-        \mathtt{snap\_tol}.
+        \mathtt{proj\_tol}.
 
-The outcomes of the "snap-to" correction are
+The outcomes of the projection are
 
-* :math:`\mathtt{viol} > \mathtt{snap\_tol}` -- methods terminate with
+* :math:`\mathtt{viol} > \mathtt{proj\_tol}` -- methods terminate with
   ``flag = -7`` regardless of the magnitude of :math:`\psp`.
-* :math:`\mathtt{noise\_tol} < \mathtt{viol} \le \mathtt{snap\_tol}` -- the point
-  is snapped onto the bounds and a warning is issued.
+* :math:`\mathtt{noise\_tol} < \mathtt{viol} \le \mathtt{proj\_tol}` -- the point
+  is projected onto the bounds and a warning is issued.
 * :math:`\mathtt{viol} \le \mathtt{noise\_tol}` -- the violation is treated
-  as rounding error and the point is snapped onto the bounds silently.
+  as rounding error and the point is projected onto the bounds silently.
 
 Note that the definition of :math:`\mathtt{noise\_tol}` makes
-:math:`\mathtt{snap\_tol}` a hard ceiling.  Setting :math:`\mathtt{snap\_tol}`
-to zero therefore refuses every violation, including one caused by rounding,
-which is the strictest available setting.
+:math:`\mathtt{proj\_tol}` a hard ceiling.  Setting :math:`\mathtt{proj\_tol}`
+to zero therefore converts every violation into an error, including one caused
+by rounding, which is the strictest available setting.
 
-Users supply :math:`\mathtt{snap\_tol}` to |ibcdfo| methods or accept default
+Users supply :math:`\mathtt{proj\_tol}` to |ibcdfo| methods or accept default
 values if provided.  Please refer to each method's documentation for specific
 details.
