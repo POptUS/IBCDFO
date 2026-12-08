@@ -46,4 +46,4 @@ Python
 
 |matlab|
 ^^^^^^^^
-.. mat:autofunction:: util.m.snap_to_bounds
+.. mat:autofunction:: util.m.project_onto_bounds
