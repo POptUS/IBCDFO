@@ -1,43 +1,56 @@
-import warnings
-
 import numpy as np
+
+from ._variable_checks import (
+    is_finite_real,
+    is_finite_real_numpy_array,
+    is_extended_real_numpy_array,
+)
 
 
 def snap_to_bounds(x, Low, Upp, snap_tol):
-    r"""
-    Snap a point onto the bounds :math:`[Low, Upp]`.
+    """
+    Restrict the given point **x** to the region specified by [**Low**, **Upp**].
 
-    The rules for when a point is snapped, and how ``snap_tol`` limits that, are
-    given in the "Snapping Points onto the Bounds" section of the User Guide.
-    Every refusal to snap issues a warning, so callers that stop when ``ok`` is
-    ``False`` do not have to report the reason themselves.
+    The rules for when a point is snapped to the bounds of the region, and how
+    **snap_tol** controls that, are given in
+    :numref:`ibcdfo_wide_design_section` of the User Guide.
 
-    :param x: 1D NumPy array that provides the point to snap.
+
+    :param x: 1D NumPy array that provides the point to restrict.
     :param Low: 1D NumPy array that provides the lower bounds.
     :param Upp: 1D NumPy array that provides the upper bounds.
-    :param snap_tol: largest violation of the bounds that is snapped.
-    :return: ``(x, ok)`` where ``ok`` is ``True`` if the point
-        was already feasible or was successfully snapped onto
-        the bounds. If ``ok`` is ``False``, the point was
-        rejected and is returned unchanged.
+    :param snap_tol: nonnegative number that specifies the largest violation
+        of the bounds that is acceptable.
+    :return: (**x_bdd**, **msg**) where
+
+        * **x_bdd** is ``None`` if **x** contained a NaN or +/-Inf or if it was
+          unacceptably far from the region.  Otherwise, it is the restriction of
+          the given point to the region.
+        * **msg** is ``None`` if **x_bdd** was already contained in the region
+          or was within round-off noise of the region.  Otherwise, it is a
+          string that identifies issues associated with snapping **x**.
+
+        Calling code would typically print a warning if neither **x_bdd** or
+        **msg** is ``None``.  It would handle as an error the case when
+        **x_bdd** is ``None``.
     """
-    assert isinstance(x, np.ndarray), "x is not a NumPy array"
-    assert isinstance(Low, np.ndarray), "Low is not a NumPy array"
-    assert isinstance(Upp, np.ndarray), "Upp is not a NumPy array"
-    assert x.ndim == 1, "x, Low, and Upp must be 1D arrays"
+    EPS = np.finfo(float).eps
+
+    if not is_finite_real_numpy_array(x, 1):
+        return None, "Point is not a finite real array"
+    assert is_extended_real_numpy_array(Low, 1)
+    assert is_extended_real_numpy_array(Upp, 1)
     assert x.shape == Low.shape == Upp.shape, "x, Low, and Upp must be the same shape"
-    assert np.isscalar(snap_tol) and snap_tol >= 0, "snap_tol must be a nonnegative scalar"
+    assert all(Low <= Upp)
+    assert is_finite_real(snap_tol) and snap_tol >= 0, "snap_tol must be a nonnegative scalar"
 
-    if not np.all(np.isfinite(x)):
-        warnings.warn("A point contains a NaN or +/-Inf.  Not snapping it onto the bounds.")
-        return x, False
-
+    msg = None
     viol = max(np.max(Low - x), np.max(x - Upp))
-    noise_tol = min(snap_tol, 1e3 * np.finfo(float).eps * max(1.0, np.max(np.abs(x))))
-    if viol > noise_tol:
-        if viol > snap_tol:
-            warnings.warn(f"A point violates its bounds by {viol:g} > snap_tol = {snap_tol:g}.  Not snapping it onto the bounds.")
-            return x, False
-        warnings.warn(f"A point violates its bounds by {viol:g}.  Snapping it onto the bounds.")
+    noise_tol = min(snap_tol, 1.0e3 * EPS * max(1.0, np.max(np.fabs(x))))
+    if viol > snap_tol:
+        msg = f"A point violates its bounds by {viol:g} > snap_tol = {snap_tol:g}"
+        return None, msg
+    elif viol > noise_tol:
+        msg = f"Point violates its bounds by {viol:g}.  Snapping it onto the bounds."
 
-    return np.minimum(Upp, np.maximum(Low, x)), True
+    return np.minimum(Upp, np.maximum(Low, x)), msg
