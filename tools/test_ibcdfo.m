@@ -41,7 +41,8 @@ SUBPACKAGES = [string(fullfile(CLONE_ROOT, 'pounders', 'm'))
                string(fullfile(CLONE_ROOT, 'manifold_sampling', 'm'))
                string(fullfile(CLONE_ROOT, 'goombah', 'm'))
                string(fullfile(CLONE_ROOT, 'util', 'm'))];
-runtests(SUBPACKAGES, "IncludeSubfolders", true, "ReportCoverageFor", pwd);
+result = runtests(SUBPACKAGES, "IncludeSubfolders", true, "ReportCoverageFor", pwd);
+assertSuccess(result);
 
 cd(old_cwd);
 
