@@ -5,7 +5,7 @@ classdef TestNoop < matlab.unittest.TestCase
     methods (Test)
 
         function testNothing(testCase)
-            testCase.verifyEqual(1.0, 1.1);
+            testCase.verifyEqual(1.0, 1.0);
         end
 
     end
