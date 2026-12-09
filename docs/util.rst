@@ -2,8 +2,8 @@ Shared Utilities
 ================
 The ``util`` sub-package contains routines that more than one |ibcdfo| method
 uses or could use. These routines are private and internal, so they are not
-part of any public interface. The
-Python routines are referenced below by their private names.
+part of any public interface. The Python routines are referenced below by their
+private names.
 
 Functionality that is exposed directly to users through the use of a utility
 routine by methods should potentially be documented in
