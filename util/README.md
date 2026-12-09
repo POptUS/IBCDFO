@@ -1,6 +1,5 @@
-The ``util`` sub-package contains routines that more than one IBCDFO method uses
-or could use.  These routines are private and internal, so they are not part of
-any public interface.
+Routines shared by more than one IBCDFO method.  These are internal and not part
+of any public interface.  See the Developer Guide for details.
 
 * The [Dev Guide](https://ibcdfo.readthedocs.io) describes these routines for
   developers.
