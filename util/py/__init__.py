@@ -2,8 +2,10 @@
 Utilities shared by the IBCDFO methods
 """
 
-# Nothing in this sub-package is part of the public interface of any method.
-# Its routines are imported by module path, e.g.,
+# This sub-package should be included in the ibcdfo package only as an internal
+# sub-package.  The contents of this sub-package should not be imported into the
+# public interface of the package or of any method.  Its routines should be
+# imported for internal use only by relative module path, e.g.,
 # ``from ..util._variable_checks import is_finite_real``.
 
 # -- Python unittest-based test framework

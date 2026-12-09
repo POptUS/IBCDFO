@@ -4,5 +4,6 @@ any public interface.
 
 * The [Dev Guide](https://ibcdfo.readthedocs.io) describes these routines for
   developers.
-* The [User Guide](https://ibcdfo.readthedocs.io) describes the user-facing
-  behavior that some of them implement, such as snapping points onto bounds.
+* The [User Guide](https://ibcdfo.readthedocs.io) describes important behavior
+  of the utilities that is exposed to users through the use of the utilities by
+  methods.
