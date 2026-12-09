@@ -33,17 +33,3 @@ functions over manual type/value checking.
 .. autofunction:: ibcdfo._util._variable_checks.is_finite_real
 .. autofunction:: ibcdfo._util._variable_checks.is_finite_real_numpy_array
 .. autofunction:: ibcdfo._util._variable_checks.is_extended_real_numpy_array
-
-Projecting Points onto the Bounds
----------------------------------
-The projection rules are described for users in
-:numref:`ibcdfo_wide_design_section` of the User Guide.  The helpers below are
-private and are documented here for developers.
-
-Python
-^^^^^^
-.. autofunction:: ibcdfo._util._project_onto_bounds.project_onto_bounds
-
-|matlab|
-^^^^^^^^
-.. mat:autofunction:: util.m.project_onto_bounds
