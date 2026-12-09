@@ -42,7 +42,7 @@ jobs:
         echo "minq_sha=$MINQ_SHA" >> "$GITHUB_OUTPUT"
 
   # Rather than runs tests on a full matrix of test suites, we accept running
-  # only on the oldest and latest versions available.
+  # only on the oldest and latest MATLAB versions available.
   test_ibcdfo:
     strategy:
       matrix:
@@ -80,6 +80,7 @@ jobs:
         products: Optimization_Toolbox
 
     # -- Test Execution Step
+    # Test following the procedure provided to users in the User Guide
     - name: Test MATLAB Installation
       uses: matlab-actions/run-command@v3
       with:
