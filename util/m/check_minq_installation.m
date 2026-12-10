@@ -6,9 +6,8 @@ function check_minq_installation(minq_version)
     % An error is thrown if the installation cannot be found or is deemed
     % invalid.
     %
-    % Inputs:
-    %   minq_version - 5 to check for a valid MINQ5 installation; 8, for a
-    %                  valid MINQ8 installation.
+    % :param minq_version: 5 to check for a valid MINQ5 installation; 8, for a
+    %   valid MINQ8 installation.
 
     % ----- HARDCODED VALUES
     % We need the valid MINQ commit to be stored so that it is available

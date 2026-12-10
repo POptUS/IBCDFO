@@ -13,7 +13,7 @@ Problem Formulation
 subject to
 
 .. math::
-    Low_j \leq \pspcomp{j} \le Upp_j, j=1,...,\np,
+    Low_j \le \pspcomp{j} \le Upp_j, j=1,...,\np,
 
 where
 
