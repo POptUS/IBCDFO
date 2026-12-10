@@ -37,11 +37,24 @@ old_cwd = cd(CLONE_ROOT);
 % Unfortunately we cannot simply run from the root of the repository and have
 % runtests automatically discover all subpackage tests because it will
 % "discover" this script.  In such cases, this test script will run itself.
+% TODO: If we can use this to generate a single coverage report, then remove
+% the manual-testing files in GOOMBAH/M files that were excluded in the measure
+% action.
 SUBPACKAGES = [string(fullfile(CLONE_ROOT, 'pounders', 'm'))
                string(fullfile(CLONE_ROOT, 'manifold_sampling', 'm'))
                string(fullfile(CLONE_ROOT, 'goombah', 'm'))
                string(fullfile(CLONE_ROOT, 'util', 'm'))];
-result = runtests(SUBPACKAGES, "IncludeSubfolders", true, "ReportCoverageFor", pwd);
+xml_report = getenv("M_COV_XML_FILE");
+html_report = getenv("M_COV_HTML_FILE");
+[result, report] = runtests(SUBPACKAGES, "IncludeSubfolders", true, "ReportCoverageFor", pwd);
+if (xml_report ~= "")
+    sprintf("Generating XML-format report %s", xml_report);
+    generateCoberturaReport(report, xml_report);
+end
+if (html_report ~= "")
+    sprintf("Generating HTML-format report %s", html_report);
+    generateHTMLReport(report, html_report);
+end
 assertSuccess(result);
 
 cd(old_cwd);
