@@ -1,6 +1,7 @@
 % ----- HARDCODED VALUES
 [HERE_PATH, ~, ~] = fileparts(mfilename('fullpath'));
-CLONE_ROOT = fullfile(HERE_PATH, '..');
+CLONE_ROOT = char(java.io.File(fullfile(HERE_PATH, '..')).getCanonicalPath());
+GOOMBAH_M_PATH = fullfile(CLONE_ROOT, "goombah", "m");
 
 BENDFO_ENV_VAR = 'BENDFO_PATH';
 
@@ -34,19 +35,47 @@ addpath(bendfo_data_path);
 % ----- RUN TESTS FOR ALL MATLAB SUBPACKAGES IN IBCDFO
 old_cwd = cd(CLONE_ROOT);
 
-% Unfortunately we cannot simply run from the root of the repository and have
-% runtests automatically discover all subpackage tests because it will
-% "discover" this script.  In such cases, this test script will run itself.
-% TODO: If we can use this to generate a single coverage report, then remove
-% the manual-testing files in GOOMBAH/M files that were excluded in the measure
-% action.
-SUBPACKAGES = [string(fullfile(CLONE_ROOT, 'pounders', 'm'))
-               string(fullfile(CLONE_ROOT, 'manifold_sampling', 'm'))
-               string(fullfile(CLONE_ROOT, 'goombah', 'm'))
-               string(fullfile(CLONE_ROOT, 'util', 'm'))];
+% Automatically discover all MATLAB subpackages
+subpackages = dir(fullfile(CLONE_ROOT, '**', 'm*'));
+subpackages = subpackages([subpackages.isdir] & strcmp({subpackages.name}, "m"));
+subpackages = string(fullfile({subpackages.folder}, {subpackages.name}));
+disp(sprintf("\nTesting in MATLAB subpackages"));
+for each = subpackages
+    disp(sprintf("\t%s", each));
+end
+
+% Automatically discover all *.m files we could test in the repository.
+m_files = dir(fullfile(CLONE_ROOT, '**', '*.m'));
+m_files = m_files(~[m_files.isdir]);
+% These folders can be everywhere.  Exclude by folder name only since it's a
+% specific name.
+m_files = m_files(~contains({m_files.folder}, "mpc_test_files_smaller_Q"));
+m_files = string(fullfile({m_files.folder}, {m_files.name}));
+
+% These can only be tested when GAMS is available, which is generally not the
+% case.
+base = fullfile(GOOMBAH_M_PATH, "subproblems");
+files = ["save_quadratics_call_GAMS.m", ...
+         "save_censored_L1_loss_data.m", ...
+         "save_piecewise_quadratic_data.m", ...
+         "solve_matts_LP.m", ...
+         "solve_matts_QCP.m"];
+to_exclude = fullfile(base, files);
+% Users test GAMS functionality using these manual test scripts.
+base = fullfile(GOOMBAH_M_PATH, "tests", "manual_gams");
+files = ["manual_goombah_gams_check.m", ...
+         "manual_goombah_GAMS_vs_pounders.m"];
+to_exclude = union(to_exclude, fullfile(base, files));
+% Including this script causes issues.
+to_exclude = union(to_exclude, sprintf("%s.m", mfilename('fullpath')));
+
+% Exclude files that we cannot or should not test
+assert(all(to_exclude == intersect(to_exclude, m_files)));
+m_files = setdiff(m_files, to_exclude);
+
 xml_report = getenv("M_COV_XML_FILE");
 html_report = getenv("M_COV_HTML_FILE");
-[result, report] = runtests(SUBPACKAGES, "IncludeSubfolders", true, "ReportCoverageFor", pwd);
+[result, report] = runtests(subpackages, "IncludeSubfolders", true, "ReportCoverageFor", m_files);
 if xml_report ~= ""
     sprintf("Generating XML-format report %s", xml_report);
     generateCoberturaReport(report, xml_report);
