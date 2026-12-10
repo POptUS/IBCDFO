@@ -86,7 +86,7 @@ the |ibcdfo| `repository`_ and adding
     /path/to/MINQ/m/minq5
     /path/to/MINQ/m/minq8
 
-to the |matlab| path. Also add the the folder of each method you use, |eg|
+to the |matlab| path. Also add the folder of each method you use, |eg|
 ``/path/to/IBCDFO/pounders/m``.  To simplify testing, |matlab| users should
 prefer installing |bendfo| in the same folder as their |ibcdfo| clone.
 
