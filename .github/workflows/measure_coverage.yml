@@ -3,7 +3,7 @@ env:
   CLONE_PATH:               ${{ github.workspace }}
   GH_ACTIONS_PATH:          ${{ github.workspace }}/.github/workflows
   MINQ_COMMIT_FILE:         ${{ github.workspace }}/REQUIRED_MINQ_COMMIT
-  IBCDFO_PKG:               ${{ github.workspace }}/ibcdfo_pypkg
+  IBCDFO_PKG:               ${{ github.workspace }}/IBCDFO/ibcdfo_pypkg
   TOOLS_PATH:               ${{ github.workspace }}/IBCDFO/tools
   MINQ5_M_PATH:             ${{ github.workspace }}/MINQ/m/minq5
   MINQ8_M_PATH:             ${{ github.workspace }}/MINQ/m/minq8
@@ -55,6 +55,8 @@ jobs:
       # -- General Setup Steps
       - name: Checkout IBCDFO repository
         uses: actions/checkout@v7
+        with:
+          path: IBCDFO
       - name: Checkout MINQ repository
         uses: actions/checkout@v7
         with:
@@ -107,6 +109,8 @@ jobs:
       # -- General Setup Steps
       - name: Checkout IBCDFO repository
         uses: actions/checkout@v7
+        with:
+          path: IBCDFO
       - name: Checkout MINQ repository
         uses: actions/checkout@v7
         with:

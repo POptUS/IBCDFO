@@ -47,11 +47,11 @@ SUBPACKAGES = [string(fullfile(CLONE_ROOT, 'pounders', 'm'))
 xml_report = getenv("M_COV_XML_FILE");
 html_report = getenv("M_COV_HTML_FILE");
 [result, report] = runtests(SUBPACKAGES, "IncludeSubfolders", true, "ReportCoverageFor", pwd);
-if (xml_report ~= "")
+if xml_report ~= ""
     sprintf("Generating XML-format report %s", xml_report);
     generateCoberturaReport(report, xml_report);
 end
-if (html_report ~= "")
+if html_report ~= ""
     sprintf("Generating HTML-format report %s", html_report);
     generateHTMLReport(report, html_report);
 end
