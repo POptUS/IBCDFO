@@ -47,9 +47,6 @@ end
 % Automatically discover all *.m files we could test in the repository.
 m_files = dir(fullfile(CLONE_ROOT, '**', '*.m'));
 m_files = m_files(~[m_files.isdir]);
-% These folders can be everywhere.  Exclude by folder name only since it's a
-% specific name.
-m_files = m_files(~contains({m_files.folder}, "mpc_test_files_smaller_Q"));
 m_files = string(fullfile({m_files.folder}, {m_files.name}));
 
 % These can only be tested when GAMS is available, which is generally not the
@@ -65,6 +62,15 @@ to_exclude = fullfile(base, files);
 base = fullfile(GOOMBAH_M_PATH, "tests", "manual_gams");
 files = ["manual_goombah_gams_check.m", ...
          "manual_goombah_GAMS_vs_pounders.m"];
+to_exclude = union(to_exclude, fullfile(base, files));
+% TODO: Jeff to comment on these...
+base = fullfile(GOOMBAH_M_PATH, "tests", "mpc_tests");
+files = ["call_many_manifold_sampling_methods_on_many_hfuns.m", ...
+         "process_manifold_sampling_runs_alt.m"];
+to_exclude = union(to_exclude, fullfile(base, files));
+
+base = fullfile(GOOMBAH_M_PATH, "tests", "mpc_tests", "test_problems");
+files = ["blackbox.m", "jacobian.m"];
 to_exclude = union(to_exclude, fullfile(base, files));
 % Including this script causes issues.
 to_exclude = union(to_exclude, sprintf("%s.m", mfilename('fullpath')));
