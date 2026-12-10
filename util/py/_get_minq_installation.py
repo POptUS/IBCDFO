@@ -13,11 +13,11 @@ def get_minq_installation():
     Otherwise, it instructs users to install MINQ and inform Python of its
     location.
 
-    :return: ``(SHA, installation)`` where
+    :return: **(SHA, installation)** where
 
-        * ``SHA`` is the SHA of the MINQ git commit required by this version
+        * **SHA** is the SHA of the MINQ git commit required by this version
           of IBCDFO
-        * ``installation`` is a ``dict`` containing useful information regarding
+        * **installation** is a ``dict`` containing useful information regarding
           the MINQ installation including whether it is deemed valid for use
           with this package
     """
