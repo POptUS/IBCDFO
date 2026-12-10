@@ -19,21 +19,21 @@ where
 
 * :math:`\Ffun : \R^{\np} \to \R^{\nd}` is a vector-valued blackbox function,
 * :math:`\hfun : \R^{\nd} \to \R` is a possibly nonsmooth function,
-* :math:`Low` is a boundary constraint that permits values of
-  :math:`-\infty` to specify that the problem is unconstrained for the
-  associated parameter, and
-* :math:`Upp` is a boundary constraint that permits values of
-  :math:`+\infty` to specify that the problem is unconstrained for the
-  associated parameter.
+* :math:`Low` defines a bound constraint that permits values of
+  :math:`-\infty` to specify that the associated problem parameter is
+  unbounded below, and
+* :math:`Upp` defines a bound constraint that permits values of
+  :math:`+\infty` to specify that the associated problem parameter is
+  unbounded above.
 
 The word *Composite* in the acronym |ibcdfo| refers to optimizing functions
 defined by the particular composition :math:`\hfun(\Ffun(\psp))` of two key
 functions: the methods treat :math:`\Ffun` as an expensive blackbox whose
 derivatives are assumed to be unavailable, but can exploit specific knowledge
-they have regarding the outer function :math:`\hfun`.  *Interpolation-based*
-refers to methods that build local models of :math:`\Ffun` (or of its
-components) that interpolate previously evaluated points and that use those
-models to decide where to evaluate next.
+of the outer function :math:`\hfun`.  *Interpolation-based*
+refers to methods that build local models of :math:`\Ffun`
+that interpolate previously evaluated points and that use those
+models to decide which feasible point to evaluate next.
 
 The methods differ by which :math:`\hfun` functions they are compatible with and
 by their algorithmic approaches to solving these problems.  Each method's page
@@ -55,7 +55,7 @@ In Python, a single-evaluation Ffun has the form
         Parameters:
             x - n-element 1D NumPy array
         Returns:
-            F - m-element NumPy array
+            F - m-element 1D NumPy array
         """
         ...
         # expensive computation of the vector output F for the given point x
@@ -64,10 +64,10 @@ In Python, a single-evaluation Ffun has the form
 
 If :math:`\nd = 1`, then the returned value can optionally be a scalar.
 
-|pounders| also accepts a batched Ffun that evaluates many points at once; see the
-:ref:`pounders_section` section for more details.
+|pounders| also accepts a batched **Ffun** that evaluates multiple points at once;
+ see the :ref:`pounders_section` section for more details.
 
-In |matlab|, Ffun takes and returns row vectors, as in
+In |matlab|, **Ffun** takes and returns row vectors, as in
 
 .. code:: matlab
 
