@@ -9,6 +9,8 @@ env:
   POUNDERS_M_PATH:  ${{ github.workspace }}/IBCDFO/pounders/m
   MSAMP_M_PATH:     ${{ github.workspace }}/IBCDFO/manifold_sampling/m
   GOOMBAH_M_PATH:   ${{ github.workspace }}/IBCDFO/goombah/m
+  UTIL_M_PATH:      ${{ github.workspace }}/IBCDFO/util/m
+  TOOLS_PATH:       ${{ github.workspace }}/IBCDFO/tools
 on:
   push:
     branches: [main]
@@ -40,7 +42,7 @@ jobs:
         echo "minq_sha=$MINQ_SHA" >> "$GITHUB_OUTPUT"
 
   # Rather than runs tests on a full matrix of test suites, we accept running
-  # only on the oldest and latest versions available.
+  # only on the oldest and latest MATLAB versions available.
   test_ibcdfo:
     strategy:
       matrix:
@@ -74,35 +76,12 @@ jobs:
         products: Optimization_Toolbox
 
     # -- Test Execution Step
-    - name: Test POUNDERS
+    # Test following the procedure provided to users in the User Guide
+    - name: Test MATLAB Installation
       uses: matlab-actions/run-command@v3
       with:
         command: >
             addpath("${{ env.MINQ5_M_PATH }}"),
             addpath("${{ env.MINQ8_M_PATH }}"),
-            addpath("${{ env.BENDFO_M_PATH }}"),
-            addpath("${{ env.BENDFO_DATA_PATH }}"),
-            cd ${{ env.POUNDERS_M_PATH }},
-            results = runtests("IncludeSubfolders", true),
-            assertSuccess(results);
-
-    - name: Test Manifold Sampling
-      uses: matlab-actions/run-command@v3
-      with:
-        command: >
-            addpath("${{ env.BENDFO_M_PATH }}"),
-            addpath("${{ env.BENDFO_DATA_PATH }}"),
-            cd ${{ env.MSAMP_M_PATH }},
-            results = runtests("IncludeSubfolders", true),
-            assertSuccess(results),
-
-    - name: Test GOOMBAH
-      uses: matlab-actions/run-command@v3
-      with:
-        command: >
-            addpath("${{ env.MINQ5_M_PATH }}"),
-            addpath("${{ env.BENDFO_M_PATH }}"),
-            addpath("${{ env.BENDFO_DATA_PATH }}"),
-            cd ${{ env.GOOMBAH_M_PATH }},
-            results = runtests("IncludeSubfolders", true),
-            assertSuccess(results),
+            cd ${{ env.TOOLS_PATH }},
+            test_ibcdfo

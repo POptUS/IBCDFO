@@ -51,7 +51,6 @@ for row = [7, 8]
     xk_in = 1;
     delta_0 = 0.1;
     printf = 1;
-    spsolver = 1;
 
     Ffun = @(x)calfun_wrapper(x, BenDFO, 'smooth');
     F_init = Ffun(X_0)';

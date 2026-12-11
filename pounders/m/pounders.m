@@ -88,6 +88,10 @@ if nargin < 10 || isempty(Prior)
     Prior.xk_in = 1;
 end
 
+[here_path, ~, ~] = fileparts(mfilename('fullpath'));
+repo_root = fullfile(here_path, '..', '..');
+addpath(fullfile(repo_root, 'util', 'm'));
+
 if ~isstruct(Options)
     error("Options must be a struct");
 end
@@ -126,7 +130,6 @@ if isfield(Options, 'hfun')
     combinemodels = Options.combinemodels;
 else
     % Use least-squares hfun by default
-    [here_path, ~, ~] = fileparts(mfilename('fullpath'));
     addpath(fullfile(here_path, 'general_h_funs'));
     hfun = @h_leastsquares;
     combinemodels = @combine_leastsquares;

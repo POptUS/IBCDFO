@@ -7,6 +7,7 @@
 [here_path, ~, ~] = fileparts(mfilename('fullpath'));
 oldpath = addpath(fullfile(here_path, '..'));
 addpath(fullfile(here_path, '..', 'general_h_funs'));
+addpath(fullfile(here_path, '..', '..', '..', 'util', 'm'));
 
 Ffun = @(x) ((1 - x(1)).^2) + (100 * ((x(2) - (x(1)^2)).^2)); % Rosenbrock
 X_0 = [-1.2, 1];

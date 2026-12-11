@@ -1,0 +1,34 @@
+Shared Utilities
+================
+The ``util`` sub-package contains routines that more than one |ibcdfo| method
+uses or could use. These routines are private and internal, so they are not
+part of any public interface. The Python routines are referenced below by their
+private names.
+
+Functionality that is exposed directly to users through the use of a utility
+routine by methods should potentially be documented in
+:numref:`ibcdfo_wide_design_section` of the User Guide.  All other functionality
+and interfaces are documented here.
+
+|minq| version dependence
+-------------------------
+Each version of |ibcdfo| is linked to a specific version of |minq|.  These
+helpers check an installation against that version.
+
+Python |minq|
+^^^^^^^^^^^^^
+.. autofunction:: ibcdfo._util._get_minq_installation.get_minq_installation
+
+|matlab| |minq|
+^^^^^^^^^^^^^^^
+.. mat:autofunction:: util.m.check_minq_installation
+
+Variable check helpers
+----------------------
+Methods and general |ibcdfo| codes should prefer using these Python helper
+functions over manual type/value checking.
+
+.. autofunction:: ibcdfo._util._variable_checks.is_integer
+.. autofunction:: ibcdfo._util._variable_checks.is_finite_real
+.. autofunction:: ibcdfo._util._variable_checks.is_finite_real_numpy_array
+.. autofunction:: ibcdfo._util._variable_checks.is_extended_real_numpy_array
