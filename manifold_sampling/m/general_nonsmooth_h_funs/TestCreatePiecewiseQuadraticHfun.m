@@ -44,7 +44,7 @@ classdef TestCreatePiecewiseQuadraticHfun < matlab.unittest.TestCase
     methods (TestMethodSetup)
 
         function setup(testCase)
-            clear global h_activity_tol
+            clear global h_activity_tol;
             % tests need product_of_cells
             [here_path, ~, ~] = fileparts(mfilename('fullpath'));
             testCase.path_orig = addpath(fullfile(here_path, '..'));
@@ -135,7 +135,7 @@ classdef TestCreatePiecewiseQuadraticHfun < matlab.unittest.TestCase
     methods (TestMethodTeardown)
 
         function restorePath(testCase)
-            clear global h_activity_tol
+            clear global h_activity_tol;
             path(testCase.path_orig);
         end
 
@@ -394,7 +394,7 @@ classdef TestCreatePiecewiseQuadraticHfun < matlab.unittest.TestCase
         end
 
         function testDefaultHActivityTolIsZeroWhenGlobalEmpty(testCase)
-            clear global h_activity_tol
+            clear global h_activity_tol;
             global h_activity_tol
             testCase.verifyTrue(isempty(h_activity_tol), ...
                 'precondition: global should be empty after clear');
@@ -406,7 +406,7 @@ classdef TestCreatePiecewiseQuadraticHfun < matlab.unittest.TestCase
             [h1, ~, ~] = testCase.hfun(testCase.Z);
             testCase.verifyEqual(h_activity_tol, 1e-4);
             % Reset for teardown isolation
-            clear global h_activity_tol
+            clear global h_activity_tol;
             % sanity: with tol=0 vs 1e-4 the set of active manifolds can differ,
             % but the call itself must succeed either way
             testCase.verifyTrue(isfinite(h1));
