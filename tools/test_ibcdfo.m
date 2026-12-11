@@ -35,10 +35,10 @@ addpath(bendfo_data_path);
 % ----- RUN TESTS FOR ALL MATLAB SUBPACKAGES IN IBCDFO
 old_cwd = cd(CLONE_ROOT);
 
-% Automatically discover all MATLAB subpackages
+% Automatically discover all MATLAB subpackages in a deterministic order.
 subpackages = dir(fullfile(CLONE_ROOT, '**', 'm*'));
 subpackages = subpackages([subpackages.isdir] & strcmp({subpackages.name}, "m"));
-subpackages = string(fullfile({subpackages.folder}, {subpackages.name}));
+subpackages = sort(string(fullfile({subpackages.folder}, {subpackages.name})));
 disp(sprintf("\nTesting in MATLAB subpackages"));
 for each = subpackages
     disp(sprintf("\t%s", each));
@@ -79,15 +79,15 @@ to_exclude = union(to_exclude, sprintf("%s.m", mfilename('fullpath')));
 assert(all(to_exclude == intersect(to_exclude, m_files)));
 m_files = setdiff(m_files, to_exclude);
 
-xml_report = getenv("M_COV_XML_FILE");
-html_report = getenv("M_COV_HTML_FILE");
+xml_report = strtrim(getenv("M_COV_XML_FILE"));
+html_report = strtrim(getenv("M_COV_HTML_FILE"));
 [result, report] = runtests(subpackages, "IncludeSubfolders", true, "ReportCoverageFor", m_files);
-if xml_report ~= ""
-    sprintf("Generating XML-format report %s", xml_report);
+if strlength(xml_report) > 0
+    disp(sprintf("Generating XML-format report %s", xml_report));
     generateCoberturaReport(report, xml_report);
 end
-if html_report ~= ""
-    sprintf("Generating HTML-format report %s", html_report);
+if strlength(html_report) > 0
+    disp(sprintf("Generating HTML-format report %s", html_report));
     generateHTMLReport(report, html_report);
 end
 assertSuccess(result);
