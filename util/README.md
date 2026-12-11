@@ -5,4 +5,4 @@ of any public interface.  See the Developer Guide for details.
   developers.
 * The [User Guide](https://ibcdfo.readthedocs.io) describes important behavior
   of the utilities that is exposed to users through the use of the utilities by
-  methods.
+  methods (e.g., projectiong points onto bounds).
