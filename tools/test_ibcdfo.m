@@ -78,7 +78,7 @@ base = fullfile(CLONE_ROOT, "manifold_sampling");
 files = ["compare_matlab_and_python.m"];
 to_exclude = union(to_exclude, fullfile(base, files));
 
-% Exclude costly manual tests that function as reproduciblity checks of
+% Exclude costly manual tests that function as reproducibility checks of
 % published results.
 base = fullfile(GOOMBAH_M_PATH, "tests", "mpc_tests");
 files = ["call_many_manifold_sampling_methods_on_many_hfuns.m", ...
@@ -89,7 +89,7 @@ base = fullfile(GOOMBAH_M_PATH, "tests", "mpc_tests", "test_problems");
 files = ["blackbox.m", "jacobian.m"];
 to_exclude = union(to_exclude, fullfile(base, files));
 
-% Exlude this script, which cannot be run by the test suite during its own
+% Exclude this script, which cannot be run by the test suite during its own
 % execution.
 to_exclude = union(to_exclude, sprintf("%s.m", mfilename('fullpath')));
 
