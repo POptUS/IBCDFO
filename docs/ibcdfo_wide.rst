@@ -46,28 +46,28 @@ at points :math:`\psp` that it chooses.  Its programmatic implementation, which
 the user passes to a method so that the method can evaluate it at different
 points, is referred to as **Ffun**.
 
-In Python, a single-evaluation Ffun has the form
+In Python, single-evaluation **Ffuns** must adhere to the interface
 
 .. code:: python
 
     def my_Ffun(x):
         """
         Parameters:
-            x - n-element 1D NumPy array
+            x - IBCDFO methods always pass an n-element 1D NumPy array
         Returns:
-            F - m-element 1D NumPy array
+            F - Provided Ffuns must return an m-element 1D NumPy array,
+                a 1 x m 2D NumPy array, or an m x 1 2D NumPy array.  If m=1,
+                then Ffuns can optionally return a scalar.
         """
         ...
         # expensive computation of the vector output F for the given point x
         ...
         return F
 
-If :math:`\nd = 1`, then the returned value can optionally be a scalar.
-
 |pounders| also accepts a batched **Ffun** that evaluates multiple points at once;
  see the :ref:`pounders_section` section for more details.
 
-In |matlab|, **Ffun** takes and returns row vectors, as in
+In |matlab|, **Ffuns** must take and return row vectors, as in
 
 .. code:: matlab
 
