@@ -24,7 +24,7 @@ def create_squared_diff_from_mean_functions(alpha):
     is the average value of all components in :math:`\Ffun(\psp)`.   This
     objective, therefore, prefers vectors close to their average.
 
-    :param: :math:`\alpha` is a problem-specific parameter that specifies how
+    :param alpha: :math:`\alpha` is a problem-specific parameter that specifies how
         much the objective function should penalize small (large) averages for
         :math:`\alpha` positive (negative).
     :return: (hfun, combinemodels) constructed with the given :math:`\alpha`

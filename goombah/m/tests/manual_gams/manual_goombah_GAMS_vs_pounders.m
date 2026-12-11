@@ -44,6 +44,7 @@ repo_root = fullfile(here_path, '..', '..', '..', '..');
 oldpath = addpath(fullfile(repo_root, 'goombah', 'm'));
 addpath(fullfile(repo_root, 'pounders', 'm'));
 addpath(fullfile(repo_root, 'pounders', 'm', 'general_h_funs'));
+addpath(fullfile(repo_root, 'util', 'm'));
 % h_leastsquares is used both by goombah (which needs its 3-output,
 % manifold-sampling-style interface) and by pounders (which only ever calls it
 % for a scalar), so use the one version that supports both; added last so it

@@ -13,10 +13,11 @@ def get_minq_installation():
     Otherwise, it instructs users to install MINQ and inform Python of its
     location.
 
-    :return: ``(SHA, installation)`` where
-        * ``SHA`` is the SHA of the MINQ git commit required by this version
+    :return: **(SHA, installation)** where
+
+        * **SHA** is the SHA of the MINQ git commit required by this version
           of IBCDFO
-        * ``installation`` is a ``dict`` containing useful information regarding
+        * **installation** is a ``dict`` containing useful information regarding
           the MINQ installation including whether it is deemed valid for use
           with this package
     """
@@ -32,7 +33,10 @@ def get_minq_installation():
     # as needed automatically.
     #
     # Therefore, we load the MINQ commit SHA here dynamically from that file.
-    PKG_ROOT = Path(__file__).resolve().parent
+    #
+    # Do not resolve this path.  This module is included in the package by
+    # symlink, so resolving would leave the package and lose sight of PkgData.
+    PKG_ROOT = Path(__file__).parents[1]
     MINQ_COMMIT_FILE = PKG_ROOT.joinpath("PkgData", "REQUIRED_MINQ_COMMIT")
     with open(MINQ_COMMIT_FILE, "r") as fptr:
         COMMIT_INFO = [line.strip() for line in fptr.readlines() if line != ""]

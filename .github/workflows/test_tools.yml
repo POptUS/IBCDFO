@@ -79,9 +79,8 @@ jobs:
       # * format_with_black.sh
       # so we don't test them here as well.
       #
-      # We would like to have a MATLAB test block that runs test_ibcdfo.m.
-      # However, the MINQ unittests require manual user input, which is
-      # incompatible with running MATLAB in actions (TBC).
+      # The test_matlab action already uses
+      # * test_ibcdfo.m
       - name: Use tools
         run: |
           export PYTHONPATH=$BENDFO_PY_PATH:$MINQ5_PY_PATH
