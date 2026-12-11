@@ -64,8 +64,8 @@ In Python, single-evaluation **Ffuns** must adhere to the interface
         ...
         return F
 
-|pounders| also accepts a batched **Ffun** that evaluates multiple points at once;
- see the :ref:`pounders_section` section for more details.
+|pounders| also accepts a batched **Ffun** that evaluates multiple points at
+once; see the :ref:`pounders_section` section for more details.
 
 In |matlab|, **Ffuns** must take and return row vectors, as in
 
