@@ -75,8 +75,11 @@ def minimize_affine_envelope(f, f_bar, beta, G_k, H, delta, Lows, Upps, H_k, sub
 
                 x = res.x
                 duals_g = -1.0 * res.ineqlin.marginals
-                duals_u = -1.0 * res.upper.marginals[1:]
-                duals_l = res.lower.marginals[1:]
+                # The constraint multipliers are unchanged by the rescaling, but
+                # the bound multipliers must be scaled back to be multipliers
+                # for the original problem (as in the MATLAB version).
+                duals_u = -1.0 * res.upper.marginals[1:] * normA
+                duals_l = res.lower.marginals[1:] * normA
 
                 # result = eng.linprog(c_matlab, matlab.double(rescaledA.tolist()), b_matlab, matlab.double([]), matlab.double([]), lb_matlab, ub_matlab, x0, options_matlab, nargout=5)
 

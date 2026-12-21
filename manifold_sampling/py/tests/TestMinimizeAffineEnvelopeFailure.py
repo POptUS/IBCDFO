@@ -83,16 +83,13 @@ class TestRescaledRetryDuals(unittest.TestCase):
     # normA = norm(G_k). The multipliers on the constraints (which sum to 1)
     # are unchanged by this, but the bound multipliers must be multiplied by
     # normA to be multipliers for the original problem; the MATLAB version does
-    # this and the Python version does not.
+    # this and the Python version used not to.
     #
     # The check below is not tied to either implementation: when the retry and
     # the direct solve end with the same active set, both must report the same
     # stationarity measure chi. In this problem (verified by hand) one bound is
     # active and the active set agrees, and a scale-sensitive |bound| < 1 is used
     # since with |bound| == 1 the error cancels out of chi.
-    #
-    # Remove the expectedFailure marker when the Python version is fixed.
-    @unittest.expectedFailure
     def test_chi_from_rescaled_retry_matches_direct_solve(self):
         # f is chosen so that there is a descent direction (tau < 0), H = 0 as
         # in the chi computation in manifold_sampling_primal, and delta = 0.5.
