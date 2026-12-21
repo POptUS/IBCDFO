@@ -34,6 +34,7 @@ classdef Testgoombah < matlab.unittest.TestCase
         function shortTests(testCase)
             test_minimize_quadratics_lhs;
             test_goombah_failures;
+            test_goombah_lp_failure;
             test_goombah_converge;
             test_goombah_budget_sweep;
         end
