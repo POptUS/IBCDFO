@@ -69,7 +69,8 @@ function [X, F, hF, xk_in, flag] = manifold_sampling_primal(hfun, Ffun, x0, Low,
 %      * **xk_in** - One-based index of current trust region center.
 %      * **flag** - Termination criteria flag (See general documentation):
 %        0 for normal termination, 1 if the budget was exhausted, -1 if model
-%        building failed, -6 if ``delta_min`` was reached without satisfying
+%        building failed, -2 if the trust-region subproblem could not be
+%        solved, -6 if ``delta_min`` was reached without satisfying
 %        ``g_tol``. A flag of -6 is a common way for a successful run to end;
 %        check the final ``chi_k`` that is displayed, and ``hF``.
 
@@ -180,12 +181,20 @@ while nf < nf_max && delta > tol.mindelta
         % Line 7: Find a candidate s_k by solving QP
         Lows = max(Low - X(xk_in, :), -delta);
         Upps = min(Upp - X(xk_in, :), delta);
-        [s_k, tau_k, ~, lambda_k] = minimize_affine_envelope(hF(xk_in), f_bar, beta, G_k, H_mm, delta, Lows, Upps, H_k, subprob_switch);
+        [s_k, tau_k, ~, lambda_k, lp_fail_flag] = minimize_affine_envelope(hF(xk_in), f_bar, beta, G_k, H_mm, delta, Lows, Upps, H_k, subprob_switch);
+        if lp_fail_flag
+            [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -2, printf);
+            return
+        end
 
         % Line 8: Compute stationary measure chi_k
         Lows = max(Low - X(xk_in, :), -1.0);
         Upps = min(Upp - X(xk_in, :), 1.0);
-        [~, ~, chi_k] = minimize_affine_envelope(hF(xk_in), f_bar, beta, G_k, zeros(n), delta, Lows, Upps, zeros(size(G_k, 2), n + 1, n + 1), subprob_switch);
+        [~, ~, chi_k, ~, lp_fail_flag] = minimize_affine_envelope(hF(xk_in), f_bar, beta, G_k, zeros(n), delta, Lows, Upps, zeros(size(G_k, 2), n + 1, n + 1), subprob_switch);
+        if lp_fail_flag
+            [X, F, hF, flag] = prepare_ms_outputs_before_return(X, F, hF, nf, -2, printf);
+            return
+        end
 
         % Lines 9-11: Convergence test: tiny master model gradient and tiny delta
         if chi_k <= tol.gtol && delta <= tol.mindelta

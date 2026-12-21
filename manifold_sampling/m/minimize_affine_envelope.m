@@ -1,4 +1,13 @@
-function [s, tau, chi, lambda_star] = minimize_affine_envelope(f, f_bar, beta, G_k, H, delta, Lows, Upps, H_k, subprob_switch)
+% The last output, lp_fail_flag, is true if the linear program could not be
+% solved (with linprog, this means both the original solve and the retry with a
+% rescaled constraint matrix failed, either by returning an exitflag other than
+% 1 or by throwing an error). In that case s, tau, chi, and lambda_star are
+% returned as zeros and should not be used; callers should stop, as
+% manifold_sampling_primal and goombah do with exit flag -2.
+
+function [s, tau, chi, lambda_star, lp_fail_flag] = minimize_affine_envelope(f, f_bar, beta, G_k, H, delta, Lows, Upps, H_k, subprob_switch)
+
+    lp_fail_flag = false;
 
     [G_k_smaller, cols] = uniquetol(G_k', 'ByRows', true);
     G_k_smaller = G_k_smaller';
@@ -27,34 +36,36 @@ function [s, tau, chi, lambda_star] = minimize_affine_envelope(f, f_bar, beta, G
         options = optimoptions('linprog', 'Display', 'none');
         try
             [x, ~, exitflag, ~, lambda] = linprog(ff, A, bk_smaller, [], [], [-Inf, Lows]', [Inf, Upps]', options);
-            if exitflag == 1 % successful termination
-                duals_g = lambda.ineqlin;
-                duals_u = lambda.upper(2:n + 1);
-                duals_l = lambda.lower(2:n + 1);
-            else
-                duals_g = zeros(p, 1);
-                duals_g(1) = 1.0;
-                duals_l = zeros(n, 1);
-                duals_u = zeros(n, 1);
-                x = x0;
+            if exitflag ~= 1 % unsuccessful termination
+                error('minimize_affine_envelope:linprogFailed', 'linprog returned exitflag %d', exitflag);
             end
-        catch % sigh. for some reason linprog just hard fails rather than returning an exitflag sometimes.
-            % it appears that this failure is related to the scaling of A. so we suggest:
-            normA = norm(A(:, 2:end));
-            rescaledA = zeros(size(A));
-            rescaledA(:, 1) = -ones(p, 1);
-            rescaledA(:, 2:end) = A(:, 2:end) / normA;
-            [x, ~, exitflag, ~, lambda] = linprog(ff, rescaledA, bk_smaller, [], [], [-Inf, Lows]', [Inf, Upps]', options);
-            if exitflag == 1 % successful termination
+            duals_g = lambda.ineqlin;
+            duals_u = lambda.upper(2:n + 1);
+            duals_l = lambda.lower(2:n + 1);
+        catch % linprog either returned an exitflag other than 1 or hard failed.
+            % it appears that failures are often related to the scaling of A. so we suggest:
+            try
+                normA = norm(A(:, 2:end));
+                rescaledA = zeros(size(A));
+                rescaledA(:, 1) = -ones(p, 1);
+                rescaledA(:, 2:end) = A(:, 2:end) / normA;
+                [x, ~, exitflag, ~, lambda] = linprog(ff, rescaledA, bk_smaller, [], [], [-Inf, Lows]', [Inf, Upps]', options);
+                if exitflag ~= 1 % unsuccessful termination
+                    error('minimize_affine_envelope:linprogFailed', 'linprog returned exitflag %d after rescaling', exitflag);
+                end
+                % The constraint multipliers are unchanged by the rescaling, but
+                % the bound multipliers must be scaled back to be multipliers for
+                % the original problem.
                 duals_g = lambda.ineqlin;
                 duals_u = lambda.upper(2:n + 1) * normA;
                 duals_l = lambda.lower(2:n + 1) * normA;
-            else
-                duals_g = zeros(p, 1);
-                duals_g(1) = 1.0;
-                duals_l = zeros(n, 1);
-                duals_u = zeros(n, 1);
-                x = x0;
+            catch
+                s = zeros(n, 1);
+                tau = 0;
+                chi = 0;
+                lambda_star = sparse(size(G_k, 2), 1);
+                lp_fail_flag = true;
+                return
             end
         end
     else
